@@ -130,6 +130,8 @@
   </div>
 </div>
 
+<script src="lib/mp4box.all.min.js"></script>
+<script src="lib/mp4-muxer.min.js"></script>
 <script>
 const BG = {"cars": "bg/cars.jpg", "p1": "bg/p1.jpg", "p11": "bg/p11.jpg", "p12": "bg/p12.jpg", "p13": "bg/p13.jpg", "p14": "bg/p14.jpg", "p15": "bg/p15.jpg", "p16": "bg/p16.jpg", "p17": "bg/p17.jpg", "p18": "bg/p18.jpg", "p19": "bg/p19.jpg", "p2": "bg/p2.jpg", "p3": "bg/p3.jpg", "p4": "bg/p4.jpg", "p5": "bg/p5.jpg", "p6": "bg/p6.jpg", "p7": "bg/p7.jpg", "p8": "bg/p8.jpg", "qusjoly": "bg/qusjoly.jpg", "redcarpet": "bg/redcarpet.jpg", "spider": "bg/spider.jpg", "n1": "bg2/n1.jpg", "n10": "bg2/n10.jpg", "n11": "bg2/n11.jpg", "n12": "bg2/n12.jpg", "n13": "bg2/n13.jpg", "n14": "bg2/n14.jpg", "n15": "bg2/n15.jpg", "n17": "bg2/n17.jpg", "n18": "bg2/n18.jpg", "n19": "bg2/n19.jpg", "n2": "bg2/n2.jpg", "n20": "bg2/n20.jpg", "n21": "bg2/n21.jpg", "n22": "bg2/n22.jpg", "n23": "bg2/n23.jpg", "n24": "bg2/n24.jpg", "n25": "bg2/n25.jpg", "n26": "bg2/n26.jpg", "n27": "bg2/n27.jpg", "n28": "bg2/n28.jpg", "n29": "bg2/n29.jpg", "n3": "bg2/n3.jpg", "n30": "bg2/n30.jpg", "n31": "bg2/n31.jpg", "n32": "bg2/n32.jpg", "n33": "bg2/n33.jpg", "n34": "bg2/n34.jpg", "n35": "bg2/n35.jpg", "n36": "bg2/n36.jpg", "n37": "bg2/n37.jpg", "n38": "bg2/n38.jpg", "n39": "bg2/n39.jpg", "n4": "bg2/n4.jpg", "n40": "bg2/n40.jpg", "n41": "bg2/n41.jpg", "n42": "bg2/n42.jpg", "n43": "bg2/n43.jpg", "n44": "bg2/n44.jpg", "n45": "bg2/n45.jpg", "n46": "bg2/n46.jpg", "n47": "bg2/n47.jpg", "n48": "bg2/n48.jpg", "n49": "bg2/n49.jpg", "n5": "bg2/n5.jpg", "n50": "bg2/n50.jpg", "n51": "bg2/n51.jpg", "n52": "bg2/n52.jpg", "n53": "bg2/n53.jpg", "n54": "bg2/n54.jpg", "n55": "bg2/n55.jpg", "n56": "bg2/n56.jpg", "n57": "bg2/n57.jpg", "n58": "bg2/n58.jpg", "n59": "bg2/n59.jpg", "n6": "bg2/n6.jpg", "n60": "bg2/n60.jpg", "n62": "bg2/n62.jpg", "n63": "bg2/n63.jpg", "n64": "bg2/n64.jpg", "n65": "bg2/n65.jpg", "n67": "bg2/n67.jpg", "n68": "bg2/n68.jpg", "n69": "bg2/n69.jpg", "n7": "bg2/n7.jpg", "n8": "bg2/n8.jpg", "n9": "bg2/n9.jpg", "stleo": "bg2/stleo.jpg"};      // key -> full-size image path
 const THUMB = {"cars": "thumbs/cars.jpg", "p1": "thumbs/p1.jpg", "p11": "thumbs/p11.jpg", "p12": "thumbs/p12.jpg", "p13": "thumbs/p13.jpg", "p14": "thumbs/p14.jpg", "p15": "thumbs/p15.jpg", "p16": "thumbs/p16.jpg", "p17": "thumbs/p17.jpg", "p18": "thumbs/p18.jpg", "p19": "thumbs/p19.jpg", "p2": "thumbs/p2.jpg", "p3": "thumbs/p3.jpg", "p4": "thumbs/p4.jpg", "p5": "thumbs/p5.jpg", "p6": "thumbs/p6.jpg", "p7": "thumbs/p7.jpg", "p8": "thumbs/p8.jpg", "qusjoly": "thumbs/qusjoly.jpg", "redcarpet": "thumbs/redcarpet.jpg", "spider": "thumbs/spider.jpg", "n1": "thumbs/n1.jpg", "n10": "thumbs/n10.jpg", "n11": "thumbs/n11.jpg", "n12": "thumbs/n12.jpg", "n13": "thumbs/n13.jpg", "n14": "thumbs/n14.jpg", "n15": "thumbs/n15.jpg", "n17": "thumbs/n17.jpg", "n18": "thumbs/n18.jpg", "n19": "thumbs/n19.jpg", "n2": "thumbs/n2.jpg", "n20": "thumbs/n20.jpg", "n21": "thumbs/n21.jpg", "n22": "thumbs/n22.jpg", "n23": "thumbs/n23.jpg", "n24": "thumbs/n24.jpg", "n25": "thumbs/n25.jpg", "n26": "thumbs/n26.jpg", "n27": "thumbs/n27.jpg", "n28": "thumbs/n28.jpg", "n29": "thumbs/n29.jpg", "n3": "thumbs/n3.jpg", "n30": "thumbs/n30.jpg", "n31": "thumbs/n31.jpg", "n32": "thumbs/n32.jpg", "n33": "thumbs/n33.jpg", "n34": "thumbs/n34.jpg", "n35": "thumbs/n35.jpg", "n36": "thumbs/n36.jpg", "n37": "thumbs/n37.jpg", "n38": "thumbs/n38.jpg", "n39": "thumbs/n39.jpg", "n4": "thumbs/n4.jpg", "n40": "thumbs/n40.jpg", "n41": "thumbs/n41.jpg", "n42": "thumbs/n42.jpg", "n43": "thumbs/n43.jpg", "n44": "thumbs/n44.jpg", "n45": "thumbs/n45.jpg", "n46": "thumbs/n46.jpg", "n47": "thumbs/n47.jpg", "n48": "thumbs/n48.jpg", "n49": "thumbs/n49.jpg", "n5": "thumbs/n5.jpg", "n50": "thumbs/n50.jpg", "n51": "thumbs/n51.jpg", "n52": "thumbs/n52.jpg", "n53": "thumbs/n53.jpg", "n54": "thumbs/n54.jpg", "n55": "thumbs/n55.jpg", "n56": "thumbs/n56.jpg", "n57": "thumbs/n57.jpg", "n58": "thumbs/n58.jpg", "n59": "thumbs/n59.jpg", "n6": "thumbs/n6.jpg", "n60": "thumbs/n60.jpg", "n62": "thumbs/n62.jpg", "n63": "thumbs/n63.jpg", "n64": "thumbs/n64.jpg", "n65": "thumbs/n65.jpg", "n67": "thumbs/n67.jpg", "n68": "thumbs/n68.jpg", "n69": "thumbs/n69.jpg", "n7": "thumbs/n7.jpg", "n8": "thumbs/n8.jpg", "n9": "thumbs/n9.jpg", "stleo": "thumbs/stleo.jpg"}; // key -> small preview path
@@ -477,25 +479,125 @@ function pickMime(){
   const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
   return c.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
 }
+// Fast path: decode the source MP4 frame by frame (no playback), draw the text on each frame,
+// re-encode with WebCodecs and copy the original audio as-is. Usually several times faster than real time.
+const sleep0 = () => new Promise(r => setTimeout(r, 0));
+async function pickEncoderConfig(w, h, fps){
+  for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.640032']){
+    const c = { codec, width: w, height: h, bitrate: 4e6, framerate: fps, avc: { format: 'avc' } };
+    try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch {}
+  }
+  return null;
+}
+async function fastVideo(path, onProgress){
+  if (!('VideoEncoder' in window) || !('VideoDecoder' in window) || !window.MP4Box || !window.Mp4Muxer) return null;
+  const buf = await (await fetch(await videoUrl(path))).arrayBuffer();
+  const file = MP4Box.createFile();
+  const vS = [], aS = [];
+  const info = await new Promise((res, rej) => {
+    file.onError = rej; file.onReady = res;
+    buf.fileStart = 0; file.appendBuffer(buf); file.flush();
+  });
+  const vt = info.videoTracks[0], at = info.audioTracks[0];
+  if (!vt) return null;
+  file.onSamples = (id, _u, list) => { (id === vt.id ? vS : aS).push(...list); };
+  file.setExtractionOptions(vt.id, null, { nbSamples: 1e6 });
+  if (at) file.setExtractionOptions(at.id, null, { nbSamples: 1e6 });
+  file.start(); file.flush(); await sleep0();
+  if (!vS.length) return null;
+
+  // codec description (avcC) for the decoder
+  const entry = file.getTrackById(vt.id).mdia.minf.stbl.stsd.entries[0];
+  const box = entry.avcC || entry.hvcC;
+  let description;
+  if (box){ const ds = new DataStream(undefined, 0, DataStream.BIG_ENDIAN); box.write(ds); description = new Uint8Array(ds.buffer, 8); }
+  const decCfg = { codec: vt.codec, codedWidth: vt.video.width, codedHeight: vt.video.height, description };
+  if (!(await VideoDecoder.isConfigSupported(decCfg)).supported) return null;
+
+  const fps = Math.round(vS.length / (vt.duration / vt.timescale)) || 30;
+  const outW = W - (W % 2), outH = H - (H % 2);
+  const encCfg = await pickEncoderConfig(outW, outH, fps);
+  if (!encCfg) return null;
+
+  let audioCfg = null;
+  if (at && aS.length){
+    try {
+      const ae = file.getTrackById(at.id).mdia.minf.stbl.stsd.entries[0];
+      const asc = ae.esds.esd.descs[0].descs[0].data;
+      audioCfg = { codec: 'mp4a.40.2', sampleRate: at.audio.sample_rate, numberOfChannels: at.audio.channel_count, description: asc };
+    } catch { audioCfg = null; }
+  }
+  const muxer = new Mp4Muxer.Muxer({
+    target: new Mp4Muxer.ArrayBufferTarget(),
+    video: { codec: 'avc', width: outW, height: outH, frameRate: fps },
+    audio: audioCfg ? { codec: 'aac', sampleRate: audioCfg.sampleRate, numberOfChannels: audioCfg.numberOfChannels } : undefined,
+    fastStart: 'in-memory', firstTimestampBehavior: 'offset'
+  });
+
+  // drawing surface for the output frames
+  const oc = (outW === W && outH === H) ? cv : Object.assign(document.createElement('canvas'), { width: outW, height: outH });
+  const octx = oc.getContext('2d');
+  let err = null, done = 0, n = 0;
+  const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => err = e });
+  enc.configure(encCfg);
+  const dec = new VideoDecoder({
+    output: frame => {
+      octx.drawImage(frame, 0, 0, outW, outH);
+      octx.drawImage(ov, 0, 0, outW, outH);
+      const vf = new VideoFrame(oc, { timestamp: frame.timestamp, duration: frame.duration || undefined });
+      frame.close();
+      enc.encode(vf, { keyFrame: n++ % (fps * 2) === 0 });
+      vf.close();
+      onProgress(++done / vS.length);
+    },
+    error: e => err = e
+  });
+  dec.configure(decCfg);
+  for (const smp of vS){
+    if (err) throw err;
+    while (dec.decodeQueueSize > 6 || enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 1));
+    dec.decode(new EncodedVideoChunk({ type: smp.is_sync ? 'key' : 'delta', timestamp: Math.round(1e6 * smp.cts / smp.timescale),
+                                       duration: Math.round(1e6 * smp.duration / smp.timescale), data: smp.data }));
+  }
+  await dec.flush(); await enc.flush();
+  if (err) throw err;
+  if (audioCfg){
+    aS.forEach((smp, i) => muxer.addAudioChunkRaw(smp.data, 'key', Math.round(1e6 * smp.cts / smp.timescale),
+      Math.round(1e6 * smp.duration / smp.timescale), i === 0 ? { decoderConfig: audioCfg } : undefined));
+  }
+  muxer.finalize();
+  dec.close(); enc.close();
+  return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+}
+
 async function recordVideo(mode){
   const t = cur(); const path = VIDEO[t.bg];
   if (!path || recording) return;
-  const btn = $('vdl'); const label = btn.textContent;
-  recording = true; btn.disabled = true;
+  const btn = mode === 'share' ? $('wavid') : $('vdl'); const label = btn.textContent;
+  recording = true; $('vdl').disabled = $('wavid').disabled = true;
+  const progress = p => { btn.textContent = 'Аты видеоға қосылып жатыр… ' + Math.min(99, Math.round(p * 100)) + '%'; };
+  const deliver = async (blob, ext) => {
+    const fname = fileName().replace(/\.png$/, '.' + ext);
+    if (mode === 'share') offerShare(blob, fname, 'Видео дайын!');
+    else await saveFile(blob, fname);
+  };
   try {
     await render();
+    progress(0);
+    vEl.pause(); activeVideo = null;      // stop the preview loop from drawing over our frames
+    let blob = null;
+    try { blob = await fastVideo(path, progress); } catch (e) { console.warn('fast video failed, falling back', e); blob = null; }
+    if (blob){ await deliver(blob, 'mp4'); return; }
+
+    // Fallback: real-time recording of the playing video
     await setupVideoNow(path);
-    // audio: route the video's sound into the recording only (not to the speakers)
     let tracks = [];
-    try {
-      await ensureAudio();
-      tracks = audioDest.stream.getAudioTracks();
-    } catch {}
+    try { await ensureAudio(); tracks = audioDest.stream.getAudioTracks(); } catch {}
     const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...tracks]);
     const mime = pickMime();
     const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8e6 } : undefined);
     const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-    const done = new Promise(r => rec.onstop = r);
+    const stopped = new Promise(r => rec.onstop = r);
     vEl.loop = false; vEl.pause(); vEl.currentTime = 0;
     await new Promise(r => { vEl.onseeked = r; setTimeout(r, 800); });
     activeVideo = vEl; paint();
@@ -504,22 +606,20 @@ async function recordVideo(mode){
     const dur = vEl.duration || 10;
     await new Promise(r => {
       const iv = setInterval(() => {
-        btn.textContent = 'Аты видеоға қосылып жатыр… ' + Math.min(99, Math.round(vEl.currentTime / dur * 100)) + '%';
+        progress(vEl.currentTime / dur);
         if (vEl.ended || vEl.currentTime >= dur - 0.05){ clearInterval(iv); r(); }
       }, 200);
     });
-    rec.stop(); await done;
+    rec.stop(); await stopped;
     const type = rec.mimeType || mime || 'video/webm';
-    const ext = type.includes('mp4') ? 'mp4' : 'webm';
-    const blob = new Blob(chunks, { type });
-    const fname = fileName().replace(/\.png$/, '.' + ext);
-    if (mode === 'share') offerShare(blob, fname, 'Видео дайын!');
-    else await saveFile(blob, fname);
+    await deliver(new Blob(chunks, { type }), type.includes('mp4') ? 'mp4' : 'webm');
   } catch (e) {
-    toast('Видео жазу мүмкін болмады');
+    console.warn(e);
+    toast('Видео жасау мүмкін болмады');
   } finally {
-    vEl.loop = true; vEl.play().catch(() => {});
-    recording = false; btn.disabled = false; btn.textContent = label;
+    vEl.loop = true; activeVideo = vEl; vEl.play().catch(() => {});
+    recording = false; $('vdl').disabled = $('wavid').disabled = false; btn.textContent = label;
+    paint();
   }
 }
 async function setupVideoNow(path){
