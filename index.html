@@ -46,6 +46,11 @@
   .btn.video{background:var(--accent2);color:#111}
   .btn:disabled{opacity:.6;cursor:progress}
   .tpl .vb{position:absolute;right:4px;top:4px;font-size:10px;font-weight:800;background:var(--accent2);color:#111;padding:1px 5px;border-radius:5px}
+  .btn.wa{background:#25d366;color:#05301a}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+  .sheetbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:420px;display:grid;gap:10px;text-align:center}
+  .sheetbox b{font-size:20px}
+  .sheetbox p{margin:0;color:var(--muted);font-size:14px}
   .btn.ghost{background:var(--field);color:var(--text);border:1px solid var(--line)}
   .btn.sound{margin-top:12px;width:100%;flex:none}
   .btn.sound.on{background:var(--accent2);color:#111;border-color:var(--accent2)}
@@ -87,8 +92,14 @@
       <button class="btn primary" id="dl">Жүктеу (PNG)</button>
       <button class="btn ghost" id="copy">Көшіру</button>
     </div>
+    <div class="row">
+      <button class="btn wa" id="wapng">WhatsApp-қа жіберу (сурет)</button>
+    </div>
     <div class="row" id="vidrow" hidden>
       <button class="btn video" id="vdl">▶ Видео жүктеу (MP4)</button>
+    </div>
+    <div class="row" id="vidrow2" hidden>
+      <button class="btn wa" id="wavid">▶ WhatsApp-қа видео жіберу</button>
     </div>
     <div class="hint">Enter басса да жүктеледі. Төмендегі баптаулар бір рет қойылады да, есте сақталады.</div>
 
@@ -110,6 +121,14 @@
   </section>
 </main>
 <div class="toast" id="toast"></div>
+<div class="sheet" id="sharesheet" hidden>
+  <div class="sheetbox">
+    <b id="sharetitle">Дайын!</b>
+    <p>Батырманы бас та, тізімнен WhatsApp-ты таңда. Файл телефонға сақталмайды.</p>
+    <button class="btn wa" id="sharego">WhatsApp-қа жіберу</button>
+    <button class="btn ghost" id="sharecancel">Жабу</button>
+  </div>
+</div>
 
 <script>
 const BG = {"cars": "bg/cars.jpg", "p1": "bg/p1.jpg", "p11": "bg/p11.jpg", "p12": "bg/p12.jpg", "p13": "bg/p13.jpg", "p14": "bg/p14.jpg", "p15": "bg/p15.jpg", "p16": "bg/p16.jpg", "p17": "bg/p17.jpg", "p18": "bg/p18.jpg", "p19": "bg/p19.jpg", "p2": "bg/p2.jpg", "p3": "bg/p3.jpg", "p4": "bg/p4.jpg", "p5": "bg/p5.jpg", "p6": "bg/p6.jpg", "p7": "bg/p7.jpg", "p8": "bg/p8.jpg", "qusjoly": "bg/qusjoly.jpg", "redcarpet": "bg/redcarpet.jpg", "spider": "bg/spider.jpg", "n1": "bg2/n1.jpg", "n10": "bg2/n10.jpg", "n11": "bg2/n11.jpg", "n12": "bg2/n12.jpg", "n13": "bg2/n13.jpg", "n14": "bg2/n14.jpg", "n15": "bg2/n15.jpg", "n17": "bg2/n17.jpg", "n18": "bg2/n18.jpg", "n19": "bg2/n19.jpg", "n2": "bg2/n2.jpg", "n20": "bg2/n20.jpg", "n21": "bg2/n21.jpg", "n22": "bg2/n22.jpg", "n23": "bg2/n23.jpg", "n24": "bg2/n24.jpg", "n25": "bg2/n25.jpg", "n26": "bg2/n26.jpg", "n27": "bg2/n27.jpg", "n28": "bg2/n28.jpg", "n29": "bg2/n29.jpg", "n3": "bg2/n3.jpg", "n30": "bg2/n30.jpg", "n31": "bg2/n31.jpg", "n32": "bg2/n32.jpg", "n33": "bg2/n33.jpg", "n34": "bg2/n34.jpg", "n35": "bg2/n35.jpg", "n36": "bg2/n36.jpg", "n37": "bg2/n37.jpg", "n38": "bg2/n38.jpg", "n39": "bg2/n39.jpg", "n4": "bg2/n4.jpg", "n40": "bg2/n40.jpg", "n41": "bg2/n41.jpg", "n42": "bg2/n42.jpg", "n43": "bg2/n43.jpg", "n44": "bg2/n44.jpg", "n45": "bg2/n45.jpg", "n46": "bg2/n46.jpg", "n47": "bg2/n47.jpg", "n48": "bg2/n48.jpg", "n49": "bg2/n49.jpg", "n5": "bg2/n5.jpg", "n50": "bg2/n50.jpg", "n51": "bg2/n51.jpg", "n52": "bg2/n52.jpg", "n53": "bg2/n53.jpg", "n54": "bg2/n54.jpg", "n55": "bg2/n55.jpg", "n56": "bg2/n56.jpg", "n57": "bg2/n57.jpg", "n58": "bg2/n58.jpg", "n59": "bg2/n59.jpg", "n6": "bg2/n6.jpg", "n60": "bg2/n60.jpg", "n62": "bg2/n62.jpg", "n63": "bg2/n63.jpg", "n64": "bg2/n64.jpg", "n65": "bg2/n65.jpg", "n67": "bg2/n67.jpg", "n68": "bg2/n68.jpg", "n69": "bg2/n69.jpg", "n7": "bg2/n7.jpg", "n8": "bg2/n8.jpg", "n9": "bg2/n9.jpg", "stleo": "bg2/stleo.jpg"};      // key -> full-size image path
@@ -415,7 +434,7 @@ async function videoUrl(path){
 }
 async function setupVideo(t){
   const path = VIDEO[t.bg];
-  $('vidrow').hidden = !path; $('snd').hidden = !path;
+  $('vidrow').hidden = !path; $('vidrow2').hidden = !path; $('snd').hidden = !path;
   if (recording) return;
   if (!path){ activeVideo = null; vKey = null; vEl.pause(); return; }
   if (vKey === path) { activeVideo = vEl; return; }
@@ -458,7 +477,7 @@ function pickMime(){
   const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
   return c.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
 }
-async function recordVideo(){
+async function recordVideo(mode){
   const t = cur(); const path = VIDEO[t.bg];
   if (!path || recording) return;
   const btn = $('vdl'); const label = btn.textContent;
@@ -493,7 +512,9 @@ async function recordVideo(){
     const type = rec.mimeType || mime || 'video/webm';
     const ext = type.includes('mp4') ? 'mp4' : 'webm';
     const blob = new Blob(chunks, { type });
-    await saveFile(blob, fileName().replace(/\.png$/, '.' + ext));
+    const fname = fileName().replace(/\.png$/, '.' + ext);
+    if (mode === 'share') offerShare(blob, fname, 'Видео дайын!');
+    else await saveFile(blob, fname);
   } catch (e) {
     toast('Видео жазу мүмкін болмады');
   } finally {
@@ -534,7 +555,27 @@ async function saveFile(blob, filename){
 }
 async function download(){ await saveFile(await stillBlob(), fileName()); }
 $('dl').onclick = download;
-$('vdl').onclick = recordVideo;
+$('vdl').onclick = () => recordVideo('save');
+$('wavid').onclick = () => recordVideo('share');
+
+// Share straight to WhatsApp (or any app) without saving: needs a fresh tap, so it is a two-step sheet
+let pending = null;
+function canShareFile(file){ try { return !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch { return false; } }
+function offerShare(blob, filename, title){
+  const file = new File([blob], filename, { type: blob.type.split(';')[0] || 'application/octet-stream' });
+  if (!canShareFile(file)){
+    toast('Бұл браузер тікелей жібере алмайды — файл жүктелді');
+    saveFile(blob, filename); return;
+  }
+  pending = file; $('sharetitle').textContent = title; $('sharesheet').hidden = false;
+}
+$('sharego').onclick = async () => {
+  if (!pending) return;
+  try { await navigator.share({ files: [pending] }); $('sharesheet').hidden = true; pending = null; }
+  catch (e){ if (e && e.name !== 'AbortError') toast('Жіберу мүмкін болмады'); }
+};
+$('sharecancel').onclick = () => { $('sharesheet').hidden = true; pending = null; };
+$('wapng').onclick = async () => offerShare(await stillBlob(), fileName(), 'Сертификат дайын!');
 $('name').addEventListener('keydown', e => { if (e.key === 'Enter') download(); });
 $('copy').onclick = async () => {
   try {
