@@ -504,7 +504,7 @@ async function recordVideo(mode){
     const dur = vEl.duration || 10;
     await new Promise(r => {
       const iv = setInterval(() => {
-        btn.textContent = 'Жазылып жатыр… ' + Math.min(99, Math.round(vEl.currentTime / dur * 100)) + '%';
+        btn.textContent = 'Аты видеоға қосылып жатыр… ' + Math.min(99, Math.round(vEl.currentTime / dur * 100)) + '%';
         if (vEl.ended || vEl.currentTime >= dur - 0.05){ clearInterval(iv); r(); }
       }, 200);
     });
