@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="kk">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<title>JUZ40 сертификат</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* Single dark look matching the JUZ40 certificate navy; form left, live preview right */
+  :root{
+    --bg:#0f182a; --panel:#18233b; --field:#0e1628; --line:#2a3757; --text:#eef2fb; --muted:#9aa6c2; --accent:#4f8cff; --accent2:#ffd34f; --ok:#22c55e; --ok-ink:#04210f;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,system-ui,sans-serif}
+  header,main{padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+  header{padding-block:18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  header b{font-weight:900;font-size:22px;letter-spacing:.5px}
+  header span{color:var(--muted);font-size:14px}
+  main{display:grid;grid-template-columns:360px minmax(0,1fr);gap:24px;padding-block:24px;max-width:1500px;margin:0 auto}
+  @media (max-width:900px){main{grid-template-columns:minmax(0,1fr);padding-block:16px}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+  textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);font:600 15px/1.5 Montserrat,sans-serif;resize:vertical}
+  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);font:600 16px Montserrat,sans-serif}
+  input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+  .tops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tops button{padding:14px 0;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);font:800 18px Montserrat;cursor:pointer}
+  .tops button.on{background:var(--accent2);color:#111;border-color:var(--accent2)}
+  .tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:420px;overflow-y:auto;padding-right:4px}
+  .tpl{position:relative;border-radius:10px;overflow:hidden;border:2px solid transparent;cursor:pointer;aspect-ratio:16/9;background:#000}
+  .tpl img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
+  .tpl span{position:absolute;left:6px;bottom:5px;font-size:11px;font-weight:800;background:rgba(0,0,0,.6);padding:2px 6px;border-radius:6px}
+  .tpl.on{border-color:var(--accent2)}
+  .tpl.on img{opacity:1}
+  details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+  summary{cursor:pointer;color:var(--muted);font-size:13px}
+  .row{display:flex;gap:8px;margin-top:18px}
+  .btn{flex:1;padding:14px;border-radius:10px;border:0;font:800 15px Montserrat;cursor:pointer}
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.video{background:var(--accent2);color:#111}
+  .btn:disabled{opacity:.6;cursor:progress}
+  .tpl .vb{position:absolute;right:5px;top:5px;font-size:10px;font-weight:800;background:var(--accent2);color:#111;padding:1px 5px;border-radius:5px;left:auto;bottom:auto}
+  .btn.ghost{background:var(--field);color:var(--text);border:1px solid var(--line)}
+  .preview canvas{width:100%;height:auto;border-radius:12px;display:block;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .hint{color:var(--muted);font-size:12px;margin-top:10px}
+  .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom, 0px));left:50%;transform:translateX(-50%);background:var(--ok);color:var(--ok-ink);padding:10px 18px;border-radius:10px;font-weight:800;opacity:0;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+<header><b>JUZ40</b><span>Сертификат жасау</span></header>
+<main>
+  <section class="panel">
+    <h3>Дизайн</h3>
+    <div class="tpls" id="tpls"></div>
+
+    <div id="namerow">
+      <label for="name">Оқушының аты-жөні</label>
+      <input id="name" placeholder="Мысалы: Кенес Алина" autocomplete="off">
+    </div>
+    <div id="listrow" hidden>
+      <label for="list">Үздіктер тізімі (әр жолға бір оқушы)</label>
+      <textarea id="list" rows="7" placeholder="Сағынбай Асия 10/10&#10;Бердібек Аруна 10/10&#10;Нурали Кәусар 9/10"></textarea>
+      <label for="score">Балл (тақырыпқа)</label>
+      <input id="score" value="10/10">
+    </div>
+
+    <div id="photorow" hidden>
+      <label for="photo">Оқушының фотосы (міндетті емес)</label>
+      <input id="photo" type="file" accept="image/*">
+    </div>
+
+    <label>Орны</label>
+    <div class="tops" id="tops">
+      <button data-v="1" class="on">ТОП-1</button>
+      <button data-v="2">ТОП-2</button>
+      <button data-v="3">ТОП-3</button>
+    </div>
+
+    <div class="row">
+      <button class="btn primary" id="dl">Жүктеу (PNG)</button>
+      <button class="btn ghost" id="copy">Көшіру</button>
+    </div>
+    <div class="row" id="vidrow" hidden>
+      <button class="btn video" id="vdl">▶ Видео жүктеу (MP4)</button>
+    </div>
+    <div class="hint">Enter басса да жүктеледі. Төмендегі баптаулар бір рет қойылады да, есте сақталады.</div>
+
+    <details id="settings">
+      <summary>Баптаулар (пән, апта, мұғалім)</summary>
+      <label for="subject">Пән</label>
+      <input id="subject" value="МАТЕМАТИКА">
+      <label for="period">Кезең (мыс. 2-ай 3-апта)</label>
+      <input id="period" value="1-ай 1-апта">
+      <label for="teacher">Кімнен (төменгі ақ жолақта)</label>
+      <input id="teacher" value="Мейірхан ағайдан">
+      <label><input type="checkbox" id="upper" style="width:auto;vertical-align:middle"> Атын бас әріппен жазу</label>
+    </details>
+  </section>
+
+  <section class="preview">
+    <canvas id="cv" width="1920" height="1080"></canvas>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const BG = {"cars": "bg/cars.jpg", "p1": "bg/p1.jpg", "p11": "bg/p11.jpg", "p12": "bg/p12.jpg", "p13": "bg/p13.jpg", "p14": "bg/p14.jpg", "p15": "bg/p15.jpg", "p16": "bg/p16.jpg", "p17": "bg/p17.jpg", "p18": "bg/p18.jpg", "p19": "bg/p19.jpg", "p2": "bg/p2.jpg", "p3": "bg/p3.jpg", "p4": "bg/p4.jpg", "p5": "bg/p5.jpg", "p6": "bg/p6.jpg", "p7": "bg/p7.jpg", "p8": "bg/p8.jpg", "qusjoly": "bg/qusjoly.jpg", "redcarpet": "bg/redcarpet.jpg", "spider": "bg/spider.jpg", "n1": "bg2/n1.jpg", "n10": "bg2/n10.jpg", "n11": "bg2/n11.jpg", "n12": "bg2/n12.jpg", "n13": "bg2/n13.jpg", "n14": "bg2/n14.jpg", "n15": "bg2/n15.jpg", "n17": "bg2/n17.jpg", "n18": "bg2/n18.jpg", "n19": "bg2/n19.jpg", "n2": "bg2/n2.jpg", "n20": "bg2/n20.jpg", "n21": "bg2/n21.jpg", "n22": "bg2/n22.jpg", "n23": "bg2/n23.jpg", "n24": "bg2/n24.jpg", "n25": "bg2/n25.jpg", "n26": "bg2/n26.jpg", "n27": "bg2/n27.jpg", "n28": "bg2/n28.jpg", "n29": "bg2/n29.jpg", "n3": "bg2/n3.jpg", "n30": "bg2/n30.jpg", "n31": "bg2/n31.jpg", "n32": "bg2/n32.jpg", "n33": "bg2/n33.jpg", "n34": "bg2/n34.jpg", "n35": "bg2/n35.jpg", "n36": "bg2/n36.jpg", "n37": "bg2/n37.jpg", "n38": "bg2/n38.jpg", "n39": "bg2/n39.jpg", "n4": "bg2/n4.jpg", "n40": "bg2/n40.jpg", "n41": "bg2/n41.jpg", "n42": "bg2/n42.jpg", "n43": "bg2/n43.jpg", "n44": "bg2/n44.jpg", "n45": "bg2/n45.jpg", "n46": "bg2/n46.jpg", "n47": "bg2/n47.jpg", "n48": "bg2/n48.jpg", "n49": "bg2/n49.jpg", "n5": "bg2/n5.jpg", "n50": "bg2/n50.jpg", "n51": "bg2/n51.jpg", "n52": "bg2/n52.jpg", "n53": "bg2/n53.jpg", "n54": "bg2/n54.jpg", "n55": "bg2/n55.jpg", "n56": "bg2/n56.jpg", "n57": "bg2/n57.jpg", "n58": "bg2/n58.jpg", "n59": "bg2/n59.jpg", "n6": "bg2/n6.jpg", "n60": "bg2/n60.jpg", "n62": "bg2/n62.jpg", "n63": "bg2/n63.jpg", "n64": "bg2/n64.jpg", "n65": "bg2/n65.jpg", "n66": "bg2/n66.jpg", "n67": "bg2/n67.jpg", "n68": "bg2/n68.jpg", "n69": "bg2/n69.jpg", "n7": "bg2/n7.jpg", "n8": "bg2/n8.jpg", "n9": "bg2/n9.jpg", "stleo": "bg2/stleo.jpg"};      // key -> full-size image path
+const THUMB = {"cars": "thumbs/cars.jpg", "p1": "thumbs/p1.jpg", "p11": "thumbs/p11.jpg", "p12": "thumbs/p12.jpg", "p13": "thumbs/p13.jpg", "p14": "thumbs/p14.jpg", "p15": "thumbs/p15.jpg", "p16": "thumbs/p16.jpg", "p17": "thumbs/p17.jpg", "p18": "thumbs/p18.jpg", "p19": "thumbs/p19.jpg", "p2": "thumbs/p2.jpg", "p3": "thumbs/p3.jpg", "p4": "thumbs/p4.jpg", "p5": "thumbs/p5.jpg", "p6": "thumbs/p6.jpg", "p7": "thumbs/p7.jpg", "p8": "thumbs/p8.jpg", "qusjoly": "thumbs/qusjoly.jpg", "redcarpet": "thumbs/redcarpet.jpg", "spider": "thumbs/spider.jpg", "n1": "thumbs/n1.jpg", "n10": "thumbs/n10.jpg", "n11": "thumbs/n11.jpg", "n12": "thumbs/n12.jpg", "n13": "thumbs/n13.jpg", "n14": "thumbs/n14.jpg", "n15": "thumbs/n15.jpg", "n17": "thumbs/n17.jpg", "n18": "thumbs/n18.jpg", "n19": "thumbs/n19.jpg", "n2": "thumbs/n2.jpg", "n20": "thumbs/n20.jpg", "n21": "thumbs/n21.jpg", "n22": "thumbs/n22.jpg", "n23": "thumbs/n23.jpg", "n24": "thumbs/n24.jpg", "n25": "thumbs/n25.jpg", "n26": "thumbs/n26.jpg", "n27": "thumbs/n27.jpg", "n28": "thumbs/n28.jpg", "n29": "thumbs/n29.jpg", "n3": "thumbs/n3.jpg", "n30": "thumbs/n30.jpg", "n31": "thumbs/n31.jpg", "n32": "thumbs/n32.jpg", "n33": "thumbs/n33.jpg", "n34": "thumbs/n34.jpg", "n35": "thumbs/n35.jpg", "n36": "thumbs/n36.jpg", "n37": "thumbs/n37.jpg", "n38": "thumbs/n38.jpg", "n39": "thumbs/n39.jpg", "n4": "thumbs/n4.jpg", "n40": "thumbs/n40.jpg", "n41": "thumbs/n41.jpg", "n42": "thumbs/n42.jpg", "n43": "thumbs/n43.jpg", "n44": "thumbs/n44.jpg", "n45": "thumbs/n45.jpg", "n46": "thumbs/n46.jpg", "n47": "thumbs/n47.jpg", "n48": "thumbs/n48.jpg", "n49": "thumbs/n49.jpg", "n5": "thumbs/n5.jpg", "n50": "thumbs/n50.jpg", "n51": "thumbs/n51.jpg", "n52": "thumbs/n52.jpg", "n53": "thumbs/n53.jpg", "n54": "thumbs/n54.jpg", "n55": "thumbs/n55.jpg", "n56": "thumbs/n56.jpg", "n57": "thumbs/n57.jpg", "n58": "thumbs/n58.jpg", "n59": "thumbs/n59.jpg", "n6": "thumbs/n6.jpg", "n60": "thumbs/n60.jpg", "n62": "thumbs/n62.jpg", "n63": "thumbs/n63.jpg", "n64": "thumbs/n64.jpg", "n65": "thumbs/n65.jpg", "n66": "thumbs/n66.jpg", "n67": "thumbs/n67.jpg", "n68": "thumbs/n68.jpg", "n69": "thumbs/n69.jpg", "n7": "thumbs/n7.jpg", "n8": "thumbs/n8.jpg", "n9": "thumbs/n9.jpg", "stleo": "thumbs/stleo.jpg"}; // key -> small preview path
+
+// Text helpers ---------------------------------------------------------------
+let W = 1920, H = 1080;
+const cv = document.getElementById('cv'), mainCtx = cv.getContext('2d');
+const ov = document.createElement('canvas'); ov.width = W; ov.height = H;
+const ovCtx = ov.getContext('2d');
+let ctx = ovCtx;   // text is drawn onto a transparent overlay, then composited over the image/video
+const VIDEO = {"p19": "vid/p19.mp4", "p1": "vid/p1.mp4", "p6": "vid/p6.mp4", "p7": "vid/p7.mp4", "p5": "vid/p5.mp4", "spider": "vid/spider.mp4", "p13": "vid/p13.mp4", "p16": "vid/p16.mp4", "p14": "vid/p14.mp4", "p15": "vid/p15.mp4", "n24": "vid2/n24.mp4", "n27": "vid2/n27.mp4", "n63": "vid2/n63.mp4", "n9": "vid2/n9.mp4"};
+
+function wrap(text, maxW){
+  const words = text.split(/\s+/).filter(Boolean), lines = [];
+  let cur = '';
+  for (const w of words){
+    const t = cur ? cur + ' ' + w : w;
+    if (ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+// Draw a block of text, centred on cx, starting at top y. Auto-shrinks to fit maxLines.
+function block(text, {cx, y, w, size, weight=700, color='#fff', lh=1.4, maxLines=99, shadow=true, align='center'}){
+  let s = size, lines;
+  do {
+    ctx.font = `${weight} ${s}px Montserrat`;
+    lines = text.split('\n').flatMap(p => wrap(p, w));
+    if (lines.length <= maxLines && lines.every(l => ctx.measureText(l).width <= w)) break;
+    s -= 2;
+  } while (s > 14);
+  ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'top';
+  if (shadow){ ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 2; }
+  lines.forEach((l, i) => ctx.fillText(l, cx, y + i * s * lh + (s*lh - s)/2));
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  return y + lines.length * s * lh;
+}
+
+// Templates (coordinates from the Canva designs, 1920x1080) ------------------
+const TEMPLATES = [
+  {
+    id: 'qus-apta', label: 'АПТА ҮЗДІГІ', bg: 'qusjoly',
+    draw(d){
+      block('CERTIFICATE\nАПТА ҮЗДІГІ', {cx:1226, y:102, w:1000, size:112, weight:800, lh:1.3, maxLines:2});
+      block(`JUZ40 білім беру орталығының ${d.subject} пәнінен апталық рейтингте жоғары нәтиже көрсетіп ТОП-${d.top} болғаны үшін марапатталады!`,
+            {cx:1226, y:430, w:1180, size:46, weight:700, maxLines:4});
+      block(d.name, {cx:1256, y:650, w:980, size:66, weight:800, maxLines:1});
+      block(d.teacher, {cx:1330, y:960, w:520, size:52, weight:700, color:'#1d2b53', shadow:false, maxLines:1});
+    }
+  },
+  {
+    id: 'qus-top', label: 'Qus Joly · ТОП', bg: 'qusjoly',
+    draw(d){
+      block(`CERTIFICATE\nТОП - ${d.top}`, {cx:1226, y:102, w:1000, size:112, weight:800, lh:1.3, maxLines:2});
+      block(`JUZ40 білім беру орталығының ${d.subject} пәнінен ${d.period} бойынша жоғары нәтиже көрсеткені үшін марапатталады`,
+            {cx:1226, y:430, w:1180, size:46, weight:700, maxLines:4});
+      block(d.name, {cx:1256, y:650, w:980, size:66, weight:800, maxLines:1});
+      block(d.teacher, {cx:1330, y:960, w:520, size:52, weight:700, color:'#1d2b53', shadow:false, maxLines:1});
+    }
+  },
+  {
+    id: 'red', label: 'Қызыл кілем', bg: 'redcarpet',
+    draw(d){
+      block('СЕРТИФИКАТ', {cx:987, y:170, w:1200, size:118, weight:900, maxLines:1});
+      block(`JUZ40 БІЛІМ БЕРУ ОРТАЛЫҒЫНДА ${d.subject.toUpperCase()} ПӘНІ БОЙЫНША ӨЗІНІҢ ҮЗДІК ЕКЕНІН ДӘЛЕЛДЕП, ЖАЛПЫ РЕЙТИНГТЕ ТОП-${d.top} БОЛҒАНЫ ҮШІН`,
+            {cx:960, y:335, w:1330, size:50, weight:600, maxLines:3});
+      block(d.name, {cx:977, y:595, w:1100, size:76, weight:800, maxLines:1});
+      block('МАРАПАТТАЛАДЫ', {cx:960, y:735, w:1300, size:52, weight:600, maxLines:1});
+      block(d.teacher.toUpperCase(), {cx:1340, y:962, w:560, size:52, weight:700, color:'#d80707', shadow:false, maxLines:1});
+    }
+  },
+  {
+    id: 'spider', label: 'Spider · ТОП', bg: 'spider',
+    draw(d){
+      block(`CERTIFICATE\nтоп-${d.top}`, {cx:960, y:137, w:1100, size:100, weight:800, lh:1.3, maxLines:2});
+      block(`JUZ40 білім беру орталығының ${d.subject} пәнінен ${d.period} бойынша ЖАЛПЫ РЕЙТИНГТЕ жоғары нәтиже көрсеткені үшін марапатталады`,
+            {cx:986, y:440, w:1300, size:46, weight:700, maxLines:3});
+      block(d.name.toUpperCase(), {cx:973, y:650, w:1200, size:64, weight:800, maxLines:1});
+      block(d.teacher, {cx:1600, y:955, w:440, size:46, weight:700, color:'#0f182a', shadow:false, lh:1.2, maxLines:2});
+    }
+  },
+  {
+    id: 'cars', label: 'Cars · ТОП', bg: 'cars',
+    draw(d){
+      block(`ТОП-${d.top}`, {cx:974, y:215, w:900, size:118, weight:800, maxLines:1});
+      block(`JUZ40 білім беру орталығының ${d.subject} пәнінен ${d.period} бойынша жоғары нәтиже көрсеткені үшін марапатталады`,
+            {cx:974, y:436, w:1250, size:46, weight:700, maxLines:3});
+      block(d.name.toUpperCase(), {cx:984, y:700, w:1200, size:74, weight:800, maxLines:1});
+      block(d.teacher.toUpperCase(), {cx:1450, y:965, w:640, size:48, weight:700, color:'#000', shadow:false, maxLines:1});
+    }
+  },
+];
+
+// Lists of students (СТ ҮЗДІКТЕРІ etc.): fit names into a box, 1–3 columns
+function drawList(names, {x, y, w, h, size = 56, weight = 700, color = '#fff', cols, shadow = true}){
+  if (!names.length) names = ['Оқушы 1', 'Оқушы 2', 'Оқушы 3'];
+  const n = names.length;
+  const c = cols ? Math.min(cols, n) : (n > 14 ? 3 : n > 6 ? 2 : 1);
+  const rows = Math.ceil(n / c), colW = w / c;
+  let s = size;
+  for (;; s -= 2){
+    ctx.font = `${weight} ${s}px Montserrat`;
+    if (s <= 16 || (rows * s * 1.35 <= h && names.every(t => ctx.measureText(t).width <= colW - 20))) break;
+  }
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  if (shadow){ ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 2; }
+  const top = y + (h - rows * s * 1.35) / 2;
+  names.forEach((t, i) => {
+    const col = Math.floor(i / rows), row = i % rows;
+    ctx.fillText(t, x + colW * col + colW / 2, top + row * s * 1.35);
+  });
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+}
+TEMPLATES.push(
+  { id: 'st-qus', label: 'СТ ҮЗДІКТЕРІ · Qus Joly', bg: 'qusjoly', list: true,
+    draw(d){
+      block('СТ ҮЗДІКТЕРІ', {cx:1226, y:110, w:1000, size:110, weight:800, maxLines:1});
+      block(`JUZ40 білім беру орталығының ${d.subject} пәнінен ${d.period} бойынша СТ-дан ${d.score} жинаған үздіктер`,
+            {cx:1226, y:300, w:1180, size:42, weight:700, maxLines:2});
+      drawList(d.list, {x:700, y:450, w:1100, h:420, size:58});
+      block(d.teacher, {cx:1330, y:960, w:520, size:52, weight:700, color:'#1d2b53', shadow:false, maxLines:1});
+    } },
+  { id: 'st-red', label: 'СТ ҮЗДІКТЕРІ · Қызыл кілем', bg: 'redcarpet', list: true,
+    draw(d){
+      block('СТ ҮЗДІКТЕРІ', {cx:960, y:150, w:1300, size:110, weight:900, maxLines:1});
+      block(`${d.subject.toUpperCase()} ПӘНІ БОЙЫНША ${d.period.toUpperCase()} СТ-ДАН ${d.score} ЖИНАҒАН ҮЗДІКТЕР`,
+            {cx:960, y:300, w:1400, size:44, weight:600, maxLines:2});
+      drawList(d.list, {x:260, y:395, w:1400, h:280, size:60});
+      block(d.teacher.toUpperCase(), {cx:1340, y:962, w:560, size:52, weight:700, color:'#d80707', shadow:false, maxLines:1});
+    } }
+);
+
+// Templates generated from the other Canva pages (original element boxes)
+const GEN = [{"page": 1, "label": "Ақ көлік", "items": [{"role": "body", "text": "JUZ40 БІЛІМ БЕРУ ОРТАЛЫҒЫНДА {SUBJECT} ПӘНІ БОЙЫНША ӨЗІНІҢ ҮЗДІК ЕКЕНІН ДӘЛЕЛДЕП, ЖАЛПЫ РЕЙТИНГТЕ ТОП-{top} БОЛҒАНЫ ҮШІН", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 960, "y": 373, "w": 1368, "size": 51}, {"role": "title", "text": "СЕРТИФИКАТ", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 1, "cx": 960, "y": 196, "w": 910, "size": 117}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 960, "y": 613, "w": 910, "size": 75}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#d80707", "maxLines": 1, "cx": 1361, "y": 960, "w": 1773, "size": 67}], "bg": "p1"}, {"page": 2, "label": "Қызыл кілем 2", "items": [{"role": "title", "text": "СЕРТИФИКАТ", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 1, "cx": 988, "y": 177, "w": 910, "size": 117}, {"role": "body", "text": "JUZ40 БІЛІМ БЕРУ ОРТАЛЫҒЫНДА {SUBJECT} ПӘНІ БОЙЫНША ӨЗІНІҢ ҮЗДІК ЕКЕНІН ДӘЛЕЛДЕП, ЖАЛПЫ РЕЙТИНГТЕ ТОП-{top} БОЛҒАНЫ ҮШІН", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 960, "y": 379, "w": 1526, "size": 47}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 960, "y": 588, "w": 1232, "size": 75}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#000000", "maxLines": 1, "cx": 1341, "y": 968, "w": 1368, "size": 51}], "bg": "p2"}, {"page": 3, "label": "Cars күлгін", "items": [{"role": "title", "text": "ТОП-{top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 1, "cx": 974, "y": 219, "w": 910, "size": 117}, {"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 974, "y": 440, "w": 1606, "size": 46}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 946, "y": 705, "w": 1263, "size": 73}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#0f182a", "maxLines": 1, "cx": 1390, "y": 960, "w": 640, "size": 52}], "bg": "p3"}, {"page": 4, "label": "Ғарыш", "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#000000", "maxLines": 1, "cx": 1327, "y": 957, "w": 970, "size": 65}, {"role": "title", "text": "ТОП-{top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 1, "cx": 974, "y": 219, "w": 910, "size": 117}, {"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 974, "y": 440, "w": 1606, "size": 46}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 946, "y": 705, "w": 1263, "size": 73}], "bg": "p4"}, {"page": 5, "label": "Қараңғы", "items": [{"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 975, "y": 460, "w": 1233, "size": 46}, {"role": "title", "text": "CERTIFICATE  ТОП-{top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 1, "cx": 958, "y": 179, "w": 891, "size": 60}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#0b1022", "maxLines": 1, "cx": 1341, "y": 947, "w": 714, "size": 69}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 963, "y": 281, "w": 962, "size": 89}], "bg": "p5"}, {"page": 6, "label": "Стадион", "items": [{"role": "body", "text": "Білім жолындағы талпынысы, жауапкершілігі және үздіксіз ізденісі үшін! {SUBJECT} пәнінен ТОП-{top} болғаны үшін. Әрбір қадамың — үлкен мақсаттарға бастар жол. Бүгінгі жетістігің ертеңгі жеңістеріңе шабыт болсын!", "weight": 700, "color": "#ffffff", "maxLines": 7, "cx": 960, "y": 450, "w": 1414, "size": 46}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#0b1022", "maxLines": 1, "cx": 1455, "y": 945, "w": 516, "size": 49}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 960, "y": 300, "w": 1300, "size": 70}], "bg": "p6"}, {"page": 7, "label": "Қара", "items": [{"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 996, "y": 449, "w": 1233, "size": 46}, {"role": "title", "text": "CERTIFICATE  ТОП-{top}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 995, "y": 137, "w": 875, "size": 72}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 995, "y": 238, "w": 875, "size": 72}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#0b1022", "maxLines": 1, "cx": 1303, "y": 955, "w": 625, "size": 69}], "bg": "p7"}, {"page": 8, "label": "Cars қызыл", "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#000000", "maxLines": 1, "cx": 1283, "y": 956, "w": 814, "size": 65}, {"role": "title", "text": "ТОП-{top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 1, "cx": 974, "y": 219, "w": 910, "size": 117}, {"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 974, "y": 440, "w": 1206, "size": 46}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 946, "y": 705, "w": 967, "size": 73}], "bg": "p8"}, {"page": 11, "label": "Cars көк 43", "items": [{"role": "title", "text": "CERTIFICATE  ТОП-{top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 1, "cx": 1055, "y": 55, "w": 1500, "size": 84}, {"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 974, "y": 440, "w": 1206, "size": 46}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#0f182a", "maxLines": 1, "cx": 1327, "y": 957, "w": 814, "size": 65}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 974, "y": 640, "w": 1100, "size": 66}], "bg": "p11"}, {"page": 12, "label": "Cars Hudson", "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#000000", "maxLines": 1, "cx": 1327, "y": 957, "w": 814, "size": 65}, {"role": "title", "text": "ТОП-{top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 1, "cx": 974, "y": 219, "w": 910, "size": 117}, {"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 974, "y": 440, "w": 1206, "size": 46}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 946, "y": 687, "w": 967, "size": 73}], "bg": "p12"}, {"page": 13, "label": "Қараңғы 2", "items": [{"role": "title", "text": "CERTIFICATE\nТОП-{top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 2, "cx": 974, "y": 137, "w": 910, "size": 117}, {"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 974, "y": 449, "w": 1584, "size": 46}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 974, "y": 673, "w": 1097, "size": 68}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#000000", "maxLines": 1, "cx": 1349, "y": 968, "w": 630, "size": 48}], "bg": "p13"}, {"page": 14, "label": "Періште", "items": [{"role": "title", "text": "CERTIFICATE\nТОП - {top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 2, "cx": 974, "y": 137, "w": 910, "size": 117}, {"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 974, "y": 440, "w": 1206, "size": 46}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 920, "y": 682, "w": 1097, "size": 62}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#0f182a", "maxLines": 1, "cx": 1442, "y": 955, "w": 611, "size": 65}], "bg": "p14"}, {"page": 15, "label": "Зал", "items": [{"role": "title", "text": "CERTIFICATE\nТОП - {top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 2, "cx": 974, "y": 137, "w": 910, "size": 117}, {"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 974, "y": 440, "w": 1206, "size": 46}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 960, "y": 671, "w": 1097, "size": 62}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#0f182a", "maxLines": 1, "cx": 1382, "y": 939, "w": 611, "size": 62}], "bg": "p15"}, {"page": 16, "label": "Қараңғы 3", "items": [{"role": "title", "text": "CERTIFICATE\nТОП-{top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 2, "cx": 974, "y": 137, "w": 910, "size": 117}, {"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 953, "y": 440, "w": 1336, "size": 46}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 953, "y": 656, "w": 1572, "size": 78}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#000000", "maxLines": 1, "cx": 1341, "y": 958, "w": 1044, "size": 64}], "bg": "p16"}, {"page": 17, "label": "Qus Joly сахна", "items": [{"role": "title", "text": "CERTIFICATE\nТОП - {top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 2, "cx": 1226, "y": 103, "w": 910, "size": 117}, {"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 1226, "y": 449, "w": 1206, "size": 46}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#0f182a", "maxLines": 1, "cx": 1328, "y": 966, "w": 912, "size": 66}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 1260, "y": 653, "w": 965, "size": 72}], "bg": "p17"}, {"page": 18, "label": "JUZ40 ғимарат", "items": [{"role": "title", "text": "CERTIFICATE\nТОП - {top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 2, "cx": 1226, "y": 103, "w": 910, "size": 117}, {"role": "body", "text": "JUZ40 білім беру орталығының {subject} пәнінен {period} бойынша жоғары нәтиже көрсеткені үшін марапатталады", "weight": 700, "color": "#ffffff", "maxLines": 3, "cx": 1231, "y": 441, "w": 1378, "size": 43}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#0b1022", "maxLines": 1, "cx": 1328, "y": 966, "w": 824, "size": 66}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 1260, "y": 644, "w": 1052, "size": 72}], "bg": "p18"}, {"page": 19, "label": "Барыс", "items": [{"role": "title", "text": "CERTIFICATE\nТОП-{top}", "weight": 800, "color": "#ffffff", "lh": 1.3, "maxLines": 2, "cx": 988, "y": 108, "w": 1104, "size": 100}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 988, "y": 470, "w": 1100, "size": 72}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#ffffff", "maxLines": 1, "cx": 1607, "y": 915, "w": 564, "size": 48}], "bg": "p19"}, {"key": "n1", "page": 2, "label": "Hands off · Айлық тест", "bg": "n1", "w": 1123, "h": 794, "video": false, "photo": null, "items": [{"role": "list", "text": "{list}", "x": 291, "y": 218, "w": 607, "h": 390, "size": 24, "weight": 700, "color": "#1ab8fb"}], "list": true, "kind": "АЙЛЫҚ"}, {"key": "n2", "page": 1, "label": "Алтынбеков · ТОП", "bg": "n2", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "title", "text": "ТОП-{top}", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 1, "cx": 950, "y": 116, "w": 1824, "size": 115}, {"role": "body", "text": "{SUBJECT} пәні бойынша апта тақырыптарын өте жоғары деңгейде меңгеріп, апта бойы өзін үздік көрсетіп, САБАҚ ТАПСЫРУ бойынша {period}да БАЛЛ ЖИНАП, үздік болғаны үшін марапатталады!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 960, "y": 307, "w": 1775, "size": 45}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 950, "y": 863, "w": 1775, "size": 69}]}, {"key": "n3", "page": 4, "label": "Био · Сертификат", "bg": "n3", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#031124", "maxLines": 1, "cx": 1555, "y": 916, "w": 864, "size": 37}, {"role": "body", "text": "{subject} пәнінен {period} жалпы рейтинг үздігі болып, жоғары нәтиже көрсеткені үшін марапатталады", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 6, "cx": 919, "y": 485, "w": 1237, "size": 60}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 959, "y": 404, "w": 1001, "size": 62}]}, {"key": "n4", "page": 1, "label": "Серт 7 · Ағылшын", "bg": "n4", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#7a0000", "maxLines": 1, "cx": 1523, "y": 889, "w": 624, "size": 109}, {"role": "body", "text": "juz40 online білім беру орталығында ағылшын пәнінен жалпы рейтинг БОЙЫНША ТОП-{top} болып, ҮЗДІК НӘТИЖЕ КӨРСЕТКЕНІ ҮШІН МАРАПАТТАЛАДЫ! Жұлдызың сөнбесін!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 6, "cx": 621, "y": 468, "w": 1129, "size": 35}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 582, "y": 313, "w": 600, "size": 76}]}, {"key": "n5", "page": 1, "label": "РТ Ару · Quizziz үздіктер", "bg": "n5", "w": 1920, "h": 1358, "video": false, "photo": null, "items": [{"role": "list", "text": "{list}", "x": 171, "y": 359, "w": 1250, "h": 640, "size": 38, "weight": 700, "color": "#ffffff", "cols": 2}], "list": true, "kind": "САБАҚ"}, {"key": "n6", "page": 8, "label": "Серт 10 · Сертификат", "bg": "n6", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#000000", "maxLines": 1, "cx": 1513, "y": 959, "w": 627, "size": 47}, {"role": "body", "text": "{period} БОЙЫНША {SUBJECT} ПӘНІНЕН БІЛІМ АЛУҒА ДЕГЕН ТАЛПЫНЫСЫМЕН, ЖАУАПКЕРШІЛІГІМЕН КӨЗГЕ ТҮСІП, СТ БОЙЫНША АЛҒАНЫ ҮШІН МАРАПАТТАЛАДЫ!", "weight": 600, "color": "#000000", "lh": 1.4, "maxLines": 5, "cx": 892, "y": 540, "w": 1565, "size": 36}, {"role": "name", "text": "{name}", "weight": 800, "color": "#000000", "maxLines": 1, "cx": 494, "y": 381, "w": 716, "size": 109}]}, {"key": "n7", "page": 4, "label": "Көпберген · Қорытынды тест", "bg": "n7", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#0f182a", "maxLines": 1, "cx": 1236, "y": 968, "w": 527, "size": 44}, {"role": "body", "text": "Қорытынды тест бойынша ТОП-{top} балл жинағаны үшін марапатталады", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 3, "cx": 778, "y": 536, "w": 1118, "size": 31}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 749, "y": 367, "w": 1062, "size": 77}]}, {"key": "n8", "page": 2, "label": "Көпберген · Сертификат", "bg": "n8", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "body", "text": "{SUBJECT} пәнінен {period} рейтингі бойынша ТОП-{top} болып, өзінің мықтылығымен көзге түскені үшін МАРАПАТТАЛАДЫ!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 907, "y": 575, "w": 1210, "size": 46}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 907, "y": 406, "w": 805, "size": 99}]}, {"key": "n9", "page": 1, "label": "Серт 9 · Сертификат", "bg": "n9", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "body", "text": "САБАҚ ТАПСЫРУ РЕЙТИНГІ БОЙЫНША TOП-{top} БОЛҒАНЫ ҮШІН, БЕЛСЕНДІ БОЛҒАНЫ ҮШІН МАРАПАТТАЛАДЫ!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 4, "cx": 964, "y": 374, "w": 1022, "size": 42}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 960, "y": 432, "w": 1344, "size": 64, "auto": true}]}, {"key": "n10", "page": 4, "label": "Ажар · Апта үздігі", "bg": "n10", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#161726", "maxLines": 1, "cx": 1611, "y": 1002, "w": 272, "size": 50}, {"role": "name", "text": "{name}", "weight": 800, "color": "#d9d9d9", "maxLines": 1, "cx": 975, "y": 216, "w": 1300, "size": 90}, {"role": "body", "text": "{period} бойынша {subject} пәнінен ТОП-{top} нәтиже көрсеткені үшін марапатталады", "weight": 600, "color": "#d9d9d9", "maxLines": 3, "cx": 985, "y": 507, "w": 1500, "size": 45, "lh": 1.4}]}, {"key": "n11", "page": 4, "label": "Серт 7 · Білім", "bg": "n11", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#17404e", "maxLines": 1, "cx": 1484, "y": 928, "w": 853, "size": 38}, {"role": "body", "text": "JUZ40 БІЛІМ БЕРу ОРТАЛЫҒЫНДА қазақстан {subject} ПӘНІ БОЙЫНША 2 АЙЛЫҚ ТЕСТТЕН ЕҢ ҮЗДІК НӘТИЖЕНІ КӨРСЕТІП, ЖИНАҒАНЫ ҮШІН МАРАПАТТАЛАДЫ", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 4, "cx": 969, "y": 540, "w": 1403, "size": 35}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 923, "y": 277, "w": 1824, "size": 163}]}, {"key": "n12", "page": 1, "label": "Ажар · Жалпы РТ", "bg": "n12", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#5ce1e6", "maxLines": 1, "cx": 1627, "y": 947, "w": 761, "size": 46}, {"role": "body", "text": "Үздік үштіктен табылғаның құтты болсын! Осы нәтижені жаңа жетістіктерге бастама ет!", "weight": 800, "color": "#000000", "lh": 1.4, "maxLines": 5, "cx": 1483, "y": 578, "w": 585, "size": 42}, {"role": "name", "text": "{name}", "weight": 800, "color": "#5ce1e6", "maxLines": 1, "cx": 1547, "y": 325, "w": 488, "size": 49}]}, {"key": "n13", "page": 1, "label": "Көпберген · Апта үздігі", "bg": "n13", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "body", "text": "{subject} пәні бойынша апта тақырыптарын өте жоғары деңгейде меңгеріп, апта бойы өзін үздік көрсетіп, рейтингтер бойынша әрқашан алда болғаны үшін Апта ҮЗДІГІ болғаны үшін марапатталады!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 6, "cx": 896, "y": 748, "w": 824, "size": 31}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 896, "y": 482, "w": 1266, "size": 97}]}, {"key": "n14", "page": 5, "label": "Био · Апта үздігі", "bg": "n14", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "body", "text": "{subject} пәні бойынша {period} тапсырмаларын уақытылы орындап, апталық рейтингте үздік нәтиже көрсетіп, ТОП-{top} болғаны үшін марапатталады", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 4, "cx": 974, "y": 569, "w": 1314, "size": 32}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 960, "y": 412, "w": 809, "size": 76}]}, {"key": "n15", "page": 9, "label": "Алтынбеков · Сертификат", "bg": "n15", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "body", "text": "{SUBJECT} пәні бойынша апта тақырыптарын өте жоғары деңгейде меңгеріп, TOP-{top} болып үздік нәтиже көрсеткені үшін марапатталады Біз сенімен мақтанамыз!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 614, "y": 511, "w": 1059, "size": 39}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 547, "y": 419, "w": 925, "size": 51}]}, {"key": "n17", "page": 9, "label": "Серт 7 · SP-1 рейтинг", "bg": "n17", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#bc6212", "maxLines": 1, "cx": 1565, "y": 933, "w": 549, "size": 37}, {"role": "body", "text": "SP-1 ЖАЛПЫ РЕЙТИНГ БОЙЫНША {period}ДА ҮЗДІК БОЛЫП TOP-{top} БОЛҒАНЫ ҮШІН МАРАПАТТАЛДЫ! Мықты екеніңді дәлелдеуден жалықпа!", "weight": 800, "color": "#ffffff", "lh": 1.14, "maxLines": 6, "cx": 789, "y": 614, "w": 1102, "size": 34}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 746, "y": 474, "w": 1015, "size": 67}]}, {"key": "n18", "page": 5, "label": "Алтынбеков · Сертификат 2", "bg": "n18", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "body", "text": "{SUBJECT} пәні бойынша апта тақырыптарын өте жоғары деңгейде меңгеріп, СТ тапсырудан балл алғаны үшін марапатталады Біз сенімен мақтанамыз!", "weight": 600, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 664, "y": 547, "w": 1111, "size": 39}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 595, "y": 398, "w": 925, "size": 73}]}, {"key": "n19", "page": 3, "label": "Серт 7 · Қазақстан тарихы", "bg": "n19", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#000000", "maxLines": 1, "cx": 1460, "y": 903, "w": 864, "size": 92}, {"role": "body", "text": "{SUBJECT} ПӘНІНЕН {period} БОЙЫНША САБАҚ ТАПСЫРУДАН БАЛЛ ЖИНАҒАНЫ үшін марапатталады! Білімге деген құштарлығың мен табандылығың арта берсін! Биік белестерді бағындырып, жеңіс тұғырынан көріне бер! 🏆", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 913, "y": 532, "w": 1539, "size": 36}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 694, "y": 344, "w": 1249, "size": 110}]}, {"key": "n20", "page": 2, "label": "Серт 7 · СТ Алтын", "bg": "n20", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#121f44", "maxLines": 1, "cx": 1548, "y": 904, "w": 610, "size": 41}, {"role": "list", "text": "{list}", "x": 34, "y": 142, "w": 970, "h": 719, "size": 40, "weight": 700, "color": "#ffffff"}], "list": true, "kind": "СТ"}, {"key": "n21", "page": 1, "label": "Био · Жалпы рейтинг", "bg": "n21", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "list", "text": "{list}", "x": 152, "y": 438, "w": 1544, "h": 333, "size": 36, "weight": 700, "color": "#004aad", "cols": 2}], "list": true, "kind": "РЕЙТИНГ"}, {"key": "n22", "page": 6, "label": "Био · СТ үздігі", "bg": "n22", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#031124", "maxLines": 1, "cx": 1561, "y": 913, "w": 864, "size": 49}, {"role": "body", "text": "{subject} пәні бойынша {period} тапсырмаларын уақытылы орындап, апталық рейтингте үздік нәтиже көрсетіп, СТ бойынша ТОП-{top} болғаны үшін марапатталады", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 952, "y": 473, "w": 1366, "size": 45}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 952, "y": 306, "w": 774, "size": 85}]}, {"key": "n23", "page": 4, "label": "Алтынбеков · Апта тақырыбы", "bg": "n23", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 239, "y": 972, "w": 451, "size": 33}, {"role": "body", "text": "{SUBJECT} пәнінде {period} тақырыптарын өте жоғары деңгейде меңгеріп, ЖАЛПЫ РЕЙТИНГ бойынша ТOП-{top} атанып, үздік нәтиже көрсеткені үшін марапатталады! Біз сенімен мақтанамыз!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 943, "y": 676, "w": 1562, "size": 40}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 960, "y": 511, "w": 1824, "size": 63}]}, {"key": "n24", "page": 3, "label": "Серт 9 · Сертификат 2", "bg": "n24", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "body", "text": "{period}ДА {SUBJECT} ПӘНІНЕН ЖАЛПЫ РЕЙТИНГ БОЙЫНША ТОП-{top} БОЛЫП, ӨЗІНІҢ ҮЗДІК БІЛІМІМЕН КӨЗГЕ ТҮСКЕНІ ҮШІН", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 4, "cx": 991, "y": 325, "w": 1325, "size": 42}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 949, "y": 509, "w": 1254, "size": 72}]}, {"key": "n25", "page": 1, "label": "Серт АТ · Айлық тест", "bg": "n25", "w": 1920, "h": 1080, "video": false, "photo": {"x": 1071, "y": 118, "w": 741, "h": 854, "r": 0, "circle": false}, "items": [{"role": "title", "text": "АЙЛЫҚ ТЕСТ ҮЗДІГІ\nТОП-{top}", "weight": 800, "color": "#ffffff", "lh": 1.08, "maxLines": 2, "cx": 550, "y": 250, "w": 799, "size": 106}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 484, "y": 654, "w": 665, "size": 65}]}, {"key": "n26", "page": 6, "label": "Алтынбеков · Сертификат 3", "bg": "n26", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "body", "text": "{period} {SUBJECT} пәні бойынша апта тақырыптарын өте жоғары деңгейде меңгеріп, САБАҚ ТАПСЫРУДАН ЖИНАП, үздік нәтиже көрсеткені үшін марапатталады Біз сенімен мақтанамыз!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 6, "cx": 665, "y": 540, "w": 1111, "size": 39}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 572, "y": 421, "w": 925, "size": 60}]}, {"key": "n27", "page": 4, "label": "Серт 9 · Сертификат 3", "bg": "n27", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "body", "text": "{period}ДА СТ РЕЙТИНГ БОЙЫНША {SUBJECT} ПӘНІНЕН ТОП-{top} БОЛЫП, ӨЗІНІҢ ҮЗДІК БІЛІМІМЕН КӨЗГЕ ТҮСКЕНІ ҮШІН", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 4, "cx": 993, "y": 384, "w": 1325, "size": 42}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 971, "y": 613, "w": 1254, "size": 72}]}, {"key": "n28", "page": 5, "label": "Ажар · Апта үздіктері", "bg": "n28", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "title", "text": "АПТА ҮЗДІКТЕРІ", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 960, "y": 150, "w": 1400, "size": 100}, {"role": "list", "text": "{list}", "x": 300, "y": 400, "w": 1320, "h": 330, "size": 48, "weight": 700, "color": "#ffffff"}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#ffffff", "maxLines": 1, "cx": 1611, "y": 1002, "w": 600, "size": 50}], "list": true, "kind": "АПТА"}, {"key": "n29", "page": 7, "label": "Серт 7 · Online", "bg": "n29", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#17404e", "maxLines": 1, "cx": 1509, "y": 931, "w": 789, "size": 41}, {"role": "body", "text": "JUZ40 online білім беру орталығында {SUBJECT} пәнінен АЙЛЫҚ ТЕСТ ҮЗДІГІ БОЛҒАНЫ ҮШІН марапатталады. Еңбегің елене берсін, әрекетіңді тоқтатпа!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 4, "cx": 959, "y": 524, "w": 1631, "size": 37}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 708, "y": 341, "w": 1200, "size": 106}]}, {"key": "n30", "page": 8, "label": "Био · Сертификат 2", "bg": "n30", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#031124", "maxLines": 1, "cx": 1459, "y": 908, "w": 864, "size": 42}, {"role": "body", "text": "{subject} пәні бойынша апта тақырыптарын өте жоғары деңгейде меңгеріп, апта бойы үздік нәтиже көрсетіп, рейтинг бойынша ТОП-{top} болғаны үшін марапатталады", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 4, "cx": 958, "y": 540, "w": 1314, "size": 32}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 846, "y": 379, "w": 1090, "size": 85}]}, {"key": "n31", "page": 10, "label": "Серт 7 · Айлық тест", "bg": "n31", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#bc6212", "maxLines": 1, "cx": 1565, "y": 933, "w": 549, "size": 37}, {"role": "body", "text": "{SUBJECT} ПӘНІНЕН АЙЛЫҚ ТЕСТТЕН БАЛЛ АЛЫП, КЕРЕМЕТ НӘТИЖЕ КӨРСЕТКЕНІ ҮШІН МАРАПАТТАЛДЫ! Мықты екеніңді дәлелдеуден жалықпа!", "weight": 800, "color": "#ffffff", "lh": 1.14, "maxLines": 6, "cx": 941, "y": 440, "w": 1314, "size": 34}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 960, "y": 335, "w": 1015, "size": 67}]}, {"key": "n32", "page": 5, "label": "Серт 7 · Сертификат", "bg": "n32", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "body", "text": "{period} бойынша {SUBJECT} пәнінен білім алуға деген талпынысы, жауапкершілігімен көзге түсіп, апта үздігі атанғаны үшін марапатталады!", "weight": 600, "color": "#ffffff", "lh": 1.4, "maxLines": 4, "cx": 985, "y": 532, "w": 1388, "size": 48}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 1000, "y": 388, "w": 1497, "size": 86}]}, {"key": "n33", "page": 2, "label": "Алтынбеков · Сертификат 4", "bg": "n33", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "body", "text": "{SUBJECT} пәні бойынша {period} тақырыптарын өте жоғары деңгейде меңгеріп, үздік нәтиже TOP-{top} көрсеткені үшін марапатталады! Біз сенімен мақтанамыз!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 990, "y": 562, "w": 1518, "size": 39}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 960, "y": 442, "w": 1011, "size": 69}]}, {"key": "n34", "page": 2, "label": "Ажар · Апта үздіктері 2", "bg": "n34", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#ffffff", "maxLines": 1, "cx": 1004, "y": 872, "w": 864, "size": 59}, {"role": "list", "text": "{list}", "x": 355, "y": 346, "w": 1239, "h": 420, "size": 40, "weight": 700, "color": "#ffffff"}], "list": true, "kind": "АПТА"}, {"key": "n35", "page": 8, "label": "Серт 7 · Қазақстан тарихы 2", "bg": "n35", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#bc6212", "maxLines": 1, "cx": 1565, "y": 933, "w": 549, "size": 37}, {"role": "body", "text": "{SUBJECT} ПӘНІНЕН ЖАЛПЫ РЕЙТИНГ БОЙЫНША {period}ДА ҮЗДІК БОЛЫП ТОП-{top} БОЛҒАНЫ ҮШІН МАРАПАТТАЛАДЫ! Мықты екеніңді дәлелдеуден жалықпа!", "weight": 800, "color": "#ffffff", "lh": 1.14, "maxLines": 6, "cx": 784, "y": 540, "w": 1353, "size": 34}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 694, "y": 386, "w": 1130, "size": 74}]}, {"key": "n36", "page": 5, "label": "Hands off · Сертификат", "bg": "n36", "w": 1123, "h": 794, "video": false, "photo": null, "items": [{"role": "title", "text": "сертификат\nTOP-{top}", "weight": 800, "color": "#1ab8fb", "lh": 1.01, "maxLines": 2, "cx": 562, "y": 178, "w": 429, "size": 64}, {"role": "body", "text": "{subject} пәні бойынша {period}да көрсеткен ерекше ынтасы мен жоғарғы көрсеткіші үшін марапатталады.", "weight": 600, "color": "#321816", "lh": 1.01, "maxLines": 5, "cx": 576, "y": 400, "w": 590, "size": 31}, {"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#321816", "maxLines": 1, "lh": 1.01, "cx": 572, "y": 558, "w": 246, "size": 27}, {"role": "name", "text": "{name}", "weight": 800, "color": "#321816", "maxLines": 1, "cx": 558, "y": 350, "w": 485, "size": 27}]}, {"key": "n37", "page": 9, "label": "Ажар · СТ үздіктері", "bg": "n37", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#161726", "maxLines": 1, "cx": 1611, "y": 1002, "w": 342, "size": 50}, {"role": "list", "text": "{list}", "x": 150, "y": 200, "w": 1100, "h": 560, "size": 44, "weight": 700, "color": "#ffffff", "cols": 2}], "list": true, "kind": "СТ"}, {"key": "n38", "page": 3, "label": "Серт 10 · СТ үздіктері", "bg": "n38", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#121f44", "maxLines": 1, "cx": 1548, "y": 904, "w": 610, "size": 41}, {"role": "list", "text": "{list}", "x": 238, "y": 313, "w": 1074, "h": 395, "size": 44, "weight": 700, "color": "#17404e"}], "list": true, "kind": "СТ"}, {"key": "n39", "page": 7, "label": "Био · Сертификат 3", "bg": "n39", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#031124", "maxLines": 1, "cx": 1459, "y": 908, "w": 864, "size": 42}, {"role": "body", "text": "{SUBJECT} пәні бойынша апта тақырыптарын жоғары деңгейде меңгеріп, апта бойы үздік нәтиже көрсетіп, рейтинг бойынша ТОП-{top} болғаны үшін марапатталады", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 969, "y": 493, "w": 1272, "size": 40}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 1042, "y": 365, "w": 1124, "size": 79}]}, {"key": "n40", "page": 5, "label": "Көпберген · Жалпы рейтинг", "bg": "n40", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "body", "text": "{SUBJECT} пәніНЕН аПТА тақырыптарын өте жоғары деңгейде мЕҢГЕРІП, ҮЗДІК НӘТИЖЕ КӨРСЕТКЕНІ ҮШІН МАРАПАТТАЛАДЫ!!!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 944, "y": 550, "w": 1304, "size": 40}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 915, "y": 387, "w": 1062, "size": 77}]}, {"key": "n41", "page": 3, "label": "Ажар · Жалпы РТ 2", "bg": "n41", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "title", "text": "{period}\nЖАЛПЫ РТ ҮЗДІКТЕРІ", "weight": 800, "color": "#ffffff", "maxLines": 2, "cx": 976, "y": 46, "w": 1250, "size": 80, "lh": 1.4}, {"role": "list", "text": "{list}", "x": 289, "y": 342, "w": 1371, "h": 395, "size": 32, "weight": 700, "color": "#ffffff"}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#ffffff", "maxLines": 1, "cx": 451, "y": 939, "w": 864, "size": 61}], "list": true, "kind": "РЕЙТИНГ"}, {"key": "n42", "page": 8, "label": "Ажар · Апта үздігі 2", "bg": "n42", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#161726", "maxLines": 1, "cx": 1611, "y": 1002, "w": 272, "size": 50}, {"role": "body", "text": "{period} бойынша {SUBJECT} пӘнінен Үздік нӘтиже кӨрсетКЕНІ ҮШІН МАРАПАТТАЛАДЫ", "weight": 600, "color": "#ffffff", "lh": 1.4, "maxLines": 8, "cx": 919, "y": 460, "w": 1325, "size": 52}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ff3131", "maxLines": 1, "cx": 919, "y": 266, "w": 887, "size": 106}]}, {"key": "n43", "page": 1, "label": "Серт 10 · Сертификат 2", "bg": "n43", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#121f44", "maxLines": 1, "cx": 1553, "y": 904, "w": 610, "size": 41}, {"role": "body", "text": "{SUBJECT} ПӘНІНЕН {period} БОЙЫНША ҮЗДІК НӘТИЖЕ КӨРСЕТІП ТОП-{top} БОЛҒАНЫ ҮШІН ΜΑΡΑΠΑΤΤΑЛАДЫ!", "weight": 800, "color": "#000000", "lh": 1.4, "maxLines": 4, "cx": 686, "y": 569, "w": 1106, "size": 36}, {"role": "name", "text": "{name}", "weight": 800, "color": "#000000", "maxLines": 1, "cx": 686, "y": 400, "w": 1200, "size": 87}]}, {"key": "n44", "page": 1, "label": "Hands off · Апта үздігі", "bg": "n44", "w": 1123, "h": 794, "video": false, "photo": null, "items": [{"role": "name", "text": "{name}", "weight": 800, "color": "#fffbff", "maxLines": 1, "cx": 558, "y": 350, "w": 485, "size": 32}, {"role": "body", "text": "{SUBJECT} пәні бойынша {period} үздік нәтижелер көрсеткені үшін марапатталады!", "weight": 600, "color": "#fffbff", "lh": 1.01, "maxLines": 4, "cx": 563, "y": 407, "w": 666, "size": 31}, {"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#ffffff", "maxLines": 1, "lh": 1.01, "cx": 558, "y": 582, "w": 485, "size": 20}]}, {"key": "n45", "page": 7, "label": "Алтынбеков · Сертификат 5", "bg": "n45", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#0f182a", "maxLines": 1, "cx": 1652, "y": 972, "w": 441, "size": 41}, {"role": "body", "text": "{SUBJECT} пәні бойынша апта тақырыптарын өте жоғары деңгейде меңгеріп, TOP-{top} болып үздік нәтиже көрсеткені үшін марапатталады Біз сенімен мақтанамыз!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 628, "y": 547, "w": 1111, "size": 39}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 561, "y": 442, "w": 925, "size": 51}]}, {"key": "n46", "page": 4, "label": "Серт 10 · Сертификат 3", "bg": "n46", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#121f44", "maxLines": 1, "cx": 1521, "y": 902, "w": 610, "size": 41}, {"role": "body", "text": "{subject} ПӘНІНЕН {period} БОЙЫНША ҮЗДІк НӘТИЖЕ КӨРСЕТІП, ЖАЛПЫ РЕЙТИНГ БОЙЫНША ТОП-{top} БОЛҒАНЫ ҮШІН ΜΑΡΑΠΑΤΤΑЛАДЫ!", "weight": 600, "color": "#000000", "lh": 1.4, "maxLines": 4, "cx": 1307, "y": 565, "w": 1163, "size": 40}, {"role": "name", "text": "{name}", "weight": 800, "color": "#000000", "maxLines": 1, "cx": 1307, "y": 450, "w": 835, "size": 68}]}, {"key": "n47", "page": 12, "label": "Серт 7 · АТ үздігі", "bg": "n47", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#17404e", "maxLines": 1, "cx": 1536, "y": 923, "w": 864, "size": 56}, {"role": "body", "text": "JUZ40 БІЛІМ БЕРУ ОРТАЛЫҒЫНДА {SUBJECT} ПӘНІНен АЙЛЫҚТЕСТТЕН үздік болғаны ҮШІН МАРАПАТТАЛАДЫ!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 4, "cx": 986, "y": 351, "w": 1531, "size": 45}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 946, "y": 571, "w": 1067, "size": 62}]}, {"key": "n48", "page": 6, "label": "Серт 10 · Сертификат 4", "bg": "n48", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#121f44", "maxLines": 1, "cx": 1532, "y": 907, "w": 610, "size": 41}, {"role": "body", "text": "2-АЙ Бойынша {SUBJECT} пәнінен білім алуға деген талпынысымен, жауапкершілігімен көзге түсіп АЙЛЫҚ ТЕСТ ЖИНАҒАНЫ үшін марапатталады!", "weight": 600, "color": "#000000", "lh": 1.4, "maxLines": 5, "cx": 995, "y": 573, "w": 1074, "size": 39}, {"role": "name", "text": "{name}", "weight": 800, "color": "#000000", "maxLines": 1, "cx": 642, "y": 426, "w": 1127, "size": 92}]}, {"key": "n49", "page": 2, "label": "Био · Қазақстан тарихы", "bg": "n49", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "body", "text": "{subject} пәні бойынша {period} тақырыптарын өте жоғары деңгейде меңгеріп, жалпы рейтингте TOП-{top} атанып үздік нәтиже көрсеткені үшін марапатталады! Біз сенімен мақтанамыз!", "weight": 800, "color": "#306fd1", "lh": 1.4, "maxLines": 7, "cx": 937, "y": 491, "w": 1237, "size": 40}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ae2000", "maxLines": 1, "cx": 959, "y": 404, "w": 1001, "size": 62}]}, {"key": "n50", "page": 3, "label": "Hands off · Сертификат 2", "bg": "n50", "w": 1123, "h": 794, "video": false, "photo": null, "items": [{"role": "title", "text": "сертификат\nTOP-{top}", "weight": 800, "color": "#1ab8fb", "lh": 1.01, "maxLines": 2, "cx": 562, "y": 178, "w": 429, "size": 64}, {"role": "body", "text": "{subject} пәні бойынша {period}да апта бойынша көрсеткен ерекше ынтасы мен жоғарғы көрсеткіші үшін марапатталады.", "weight": 600, "color": "#321816", "lh": 1.01, "maxLines": 5, "cx": 572, "y": 400, "w": 627, "size": 31}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#321816", "maxLines": 1, "lh": 1.01, "cx": 572, "y": 601, "w": 260, "size": 18}, {"role": "name", "text": "{name}", "weight": 800, "color": "#321816", "maxLines": 1, "cx": 572, "y": 350, "w": 485, "size": 27}]}, {"key": "n51", "page": 2, "label": "Серт 10 · Сертификат 5", "bg": "n51", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#121f44", "maxLines": 1, "cx": 1578, "y": 904, "w": 610, "size": 41}, {"role": "body", "text": "{period}да {SUBJECT} пәні бойынша Сабақ тапсырудан жоғары балл алып, ТОП-{top} ҮЗДІК БОЛҒАНЫ үшін аса респектпен марапатталады!", "weight": 800, "color": "#000000", "lh": 1.4, "maxLines": 4, "cx": 676, "y": 569, "w": 1194, "size": 35}, {"role": "name", "text": "{name}", "weight": 800, "color": "#000000", "maxLines": 1, "cx": 538, "y": 372, "w": 842, "size": 133}]}, {"key": "n52", "page": 10, "label": "Алтынбеков · Сертификат 6", "bg": "n52", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#0f182a", "maxLines": 1, "cx": 1606, "y": 950, "w": 498, "size": 41}, {"role": "body", "text": "{subject}І пәні бойынша апта тақырыптарын өте жоғары деңгейде меңгеріп, TOP-{top} болып үздік нәтиже көрсеткені үшін марапатталады Біз сенімен мақтанамыз!", "weight": 600, "color": "#ffffff", "lh": 1.4, "maxLines": 6, "cx": 561, "y": 540, "w": 981, "size": 39}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 694, "y": 430, "w": 1251, "size": 69}]}, {"key": "n53", "page": 6, "label": "Ажар · СТ үздігі", "bg": "n53", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#161726", "maxLines": 1, "cx": 1399, "y": 969, "w": 66, "size": 56}, {"role": "body", "text": "{SUBJECT} пәнінен {period}да үздік нәтиже көрсетіп, алға озғаны үшін марапатталады! 🏆Keep shining! ✨", "weight": 600, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 935, "y": 569, "w": 1470, "size": 50}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 919, "y": 398, "w": 720, "size": 79}]}, {"key": "n54", "page": 11, "label": "Серт 7 · Жалпы рейтинг", "bg": "n54", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#bc6212", "maxLines": 1, "cx": 1565, "y": 933, "w": 549, "size": 37}, {"role": "body", "text": "{SUBJECT} ПӘНІНЕН ЖАЛПЫ РЕЙТИНГ БОЙЫНША {period}ДА ҮЗДІК БОЛЫП ТОП-{top} болғаны ҮШІН МАРАПАТТАЛДЫ! Мықты екеніңді дәлелдеуден жалықпа!", "weight": 800, "color": "#ffffff", "lh": 1.14, "maxLines": 7, "cx": 766, "y": 522, "w": 1207, "size": 38}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 687, "y": 412, "w": 1015, "size": 67}]}, {"key": "n55", "page": 5, "label": "Серт 10 · ТОП", "bg": "n55", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#121f44", "maxLines": 1, "cx": 1535, "y": 905, "w": 610, "size": 41}, {"role": "body", "text": "мс ПӘНІНЕН {period} БОЙЫНША ҮЗДІк НӘТИЖЕ КӨРСЕТІП, жалпы РЕЙТИНГ БОЙЫНША ТОП-{top} БОЛҒАНЫ ҮШІН ΜΑΡΑΠΑΤΤΑЛАДЫ!", "weight": 600, "color": "#000000", "lh": 1.4, "maxLines": 4, "cx": 1307, "y": 565, "w": 1163, "size": 40}, {"role": "title", "text": "ТОП-{top}", "weight": 800, "color": "#000000", "lh": 1.4, "maxLines": 1, "cx": 454, "y": 218, "w": 1824, "size": 115}, {"role": "name", "text": "{name}", "weight": 800, "color": "#000000", "maxLines": 1, "cx": 1338, "y": 458, "w": 835, "size": 68}]}, {"key": "n56", "page": 3, "label": "Көпберген · Сертификат 2", "bg": "n56", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 1618, "y": 1025, "w": 864, "size": 51}, {"role": "body", "text": "{SUBJECT} пәнінен апта тақырыптарын өте жоғары деңгейде меңгеріп, {period} ТОП-{top} болғаны үшін марапатталады", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 3, "cx": 975, "y": 540, "w": 1593, "size": 49}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 940, "y": 382, "w": 1558, "size": 91}]}, {"key": "n57", "page": 4, "label": "Hands off · Сертификат 3", "bg": "n57", "w": 1123, "h": 794, "video": false, "photo": null, "items": [{"role": "title", "text": "сертификат\nTOP-{top}", "weight": 800, "color": "#1ab8fb", "lh": 1.01, "maxLines": 2, "cx": 562, "y": 178, "w": 429, "size": 64}, {"role": "body", "text": "{subject} пәні бойынша {period}да апта бойынша көрсеткен ерекше ынтасы мен жоғарғы көрсеткіші үшін марапатталады.", "weight": 600, "color": "#321816", "lh": 1.01, "maxLines": 5, "cx": 576, "y": 400, "w": 655, "size": 31}, {"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#321816", "maxLines": 1, "lh": 1.01, "cx": 576, "y": 562, "w": 266, "size": 27}, {"role": "name", "text": "{name}", "weight": 800, "color": "#321816", "maxLines": 1, "cx": 575, "y": 350, "w": 548, "size": 27}]}, {"key": "n58", "page": 7, "label": "Ажар · Апта үздігі 3", "bg": "n58", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#161726", "maxLines": 1, "cx": 1399, "y": 969, "w": 66, "size": 56}, {"role": "body", "text": "{subject} пәнінен {period}да үздік нәтиже көрсетіп, жоғары рейтинг: ТОР-{top} иеленіп, алға озғаны үшін марапатталады! 🏆Жарайсың, үздігім❤️✨", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 958, "y": 612, "w": 1460, "size": 50}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 935, "y": 456, "w": 827, "size": 93}]}, {"key": "n59", "page": 2, "label": "Серт 10 · Сертификат 6", "bg": "n59", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#121f44", "maxLines": 1, "cx": 1553, "y": 904, "w": 610, "size": 41}, {"role": "body", "text": "{SUBJECT} ПӘНІНЕН {period} БОЙЫНША ҮЗДІК НӘТИЖЕ КӨРСЕТІП, ЖАЛПЫ САБАҚ ТАПСЫРУДАН ЖОҒАРЫ АЛҒАНЫ ҮШІН ΜΑΡΑΠΑΤΤΑЛАДЫ!", "weight": 800, "color": "#000000", "lh": 1.4, "maxLines": 9, "cx": 686, "y": 569, "w": 1106, "size": 15}, {"role": "name", "text": "{name}", "weight": 800, "color": "#000000", "maxLines": 1, "cx": 654, "y": 408, "w": 759, "size": 70}]}, {"key": "n60", "page": 1, "label": "Серт 10 · Сертификат 7", "bg": "n60", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#121f44", "maxLines": 1, "cx": 1578, "y": 904, "w": 610, "size": 41}, {"role": "body", "text": "{period} {SUBJECT} пәні бойынша жалпы рейтингте ТОП-{top} атанып, білімі мен үздік нәтижесі арқылы көш бастағаны үшін марапатталады!", "weight": 800, "color": "#000000", "lh": 1.4, "maxLines": 4, "cx": 714, "y": 610, "w": 1309, "size": 35}, {"role": "name", "text": "{name}", "weight": 800, "color": "#000000", "maxLines": 1, "cx": 628, "y": 465, "w": 1450, "size": 96}]}, {"key": "n62", "page": 8, "label": "Алтынбеков · Сертификат 7", "bg": "n62", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#0f182a", "maxLines": 1, "cx": 1606, "y": 950, "w": 528, "size": 41}, {"role": "body", "text": "{SUBJECT} пәні бойынша апта тақырыптарын өте жоғары деңгейде меңгеріп,TOP-{top} болып САБАҚ ТАПСЫРУДА үздік нәтиже көрсеткені үшін марапатталады Біз сенімен мақтанамыз!", "weight": 600, "color": "#ffffff", "lh": 1.4, "maxLines": 6, "cx": 561, "y": 540, "w": 981, "size": 39}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 570, "y": 451, "w": 925, "size": 51}]}, {"key": "n63", "page": 2, "label": "Серт 9 · Сертификат 4", "bg": "n63", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "body", "text": "{period} ЖАЛПЫ РЕЙТИНГ БОЙЫНША {SUBJECT} ПӘНІНЕН ТОП-{top} БОЛЫП, ҮЗДІК ТАЛПЫНЫСЫ ҮШІН МАРАПАТТАЛАДЫ!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 4, "cx": 963, "y": 429, "w": 1022, "size": 42}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 1009, "y": 663, "w": 1114, "size": 69}]}, {"key": "n64", "page": 10, "label": "Ажар · Жалпы РТ 3", "bg": "n64", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "title", "text": "{SUBJECT} ЖАЛПЫ РТ ҮЗДІКТЕРІ", "weight": 800, "color": "#62172c", "maxLines": 2, "cx": 932, "y": 5, "w": 1119, "size": 85, "lh": 1.4}, {"role": "list", "text": "{list}", "x": 251, "y": 270, "w": 1294, "h": 600, "size": 34, "weight": 700, "color": "#ffffff"}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#161726", "maxLines": 1, "cx": 1611, "y": 1002, "w": 335, "size": 50}], "list": true, "kind": "РЕЙТИНГ"}, {"key": "n65", "page": 6, "label": "Серт 7 · Үздік прогресс", "bg": "n65", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 800, "color": "#17404e", "maxLines": 1, "cx": 1565, "y": 931, "w": 789, "size": 35}, {"role": "body", "text": "juz40 online білім беру орталығында {SUBJECT} пәнінен {period} СТ БАЛЛЫ бойынша ҮЗДІК ПРОГРЕСС ЖАСАҒАНЫ үшін марапатталады! Еңбегіміз еш кетпейді!", "weight": 800, "color": "#ffffff", "lh": 1.4, "maxLines": 5, "cx": 893, "y": 532, "w": 1501, "size": 36}, {"role": "name", "text": "{name}", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 707, "y": 320, "w": 1472, "size": 130}]}, {"key": "n66", "page": 7, "label": "Серт 10 · Сертификат 8", "bg": "n66", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#121f44", "maxLines": 1, "cx": 1545, "y": 927, "w": 791, "size": 39}, {"role": "body", "text": "{subject} ПӘНІНЕН {period} БОЙЫНША ҮЗДІк НӘТИЖЕ КӨРСЕТІП, ЖАЛПЫ РЕЙТИНГ БОЙЫНША ТОП-{top} АТАНҒАНЫ ҮШІН АСА РЕСПЕКТПЕН ΜΑΡΑΠΑΤΤΑЛАДЫ!", "weight": 800, "color": "#000000", "lh": 1.4, "maxLines": 5, "cx": 995, "y": 496, "w": 1074, "size": 39}, {"role": "name", "text": "{name}", "weight": 800, "color": "#000000", "maxLines": 1, "cx": 642, "y": 426, "w": 1127, "size": 92}]}, {"key": "n67", "page": 1, "label": "Hands off · СТ үздіктері", "bg": "n67", "w": 1123, "h": 794, "video": false, "photo": null, "items": [{"role": "body", "text": "{score}", "weight": 800, "color": "#1ab8fb", "maxLines": 1, "cx": 556, "y": 186, "w": 300, "size": 64}, {"role": "list", "text": "{list}", "x": 195, "y": 337, "w": 680, "h": 221, "size": 27, "weight": 700, "color": "#1ab8fb"}], "list": true, "kind": "СТ"}, {"key": "n68", "page": 1, "label": "Көпберген · Сабақ тапсыру", "bg": "n68", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "list", "text": "{list}", "x": 80, "y": 223, "w": 1760, "h": 560, "size": 64, "weight": 700, "color": "#ffffff", "cols": 2}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#000000", "maxLines": 1, "cx": 1486, "y": 1001, "w": 906, "size": 66}], "list": true, "kind": "САБАҚ"}, {"key": "n69", "page": 1, "label": "Серт 10 · СТ үздіктері 2", "bg": "n69", "w": 1920, "h": 1080, "video": false, "photo": null, "items": [{"role": "list", "text": "{list}", "x": 444, "y": 340, "w": 1105, "h": 421, "size": 51, "weight": 700, "color": "#000000"}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#121f44", "maxLines": 1, "cx": 1549, "y": 904, "w": 610, "size": 37}], "list": true, "kind": "СТ"}, {"key": "stleo", "page": null, "label": "Барыс · СТ үздіктері", "bg": "stleo", "w": 1920, "h": 1080, "video": true, "photo": null, "items": [{"role": "title", "text": "СТ ҮЗДІКТЕРІ", "weight": 800, "color": "#ffffff", "maxLines": 1, "cx": 960, "y": 55, "w": 1500, "size": 75}, {"role": "list", "text": "{list}", "x": 100, "y": 270, "w": 1790, "h": 320, "size": 48, "weight": 700, "color": "#ffffff", "cols": 2}, {"role": "teacher", "text": "{teacher}", "weight": 700, "color": "#ffffff", "maxLines": 1, "cx": 1607, "y": 915, "w": 564, "size": 48}], "list": true, "kind": "СТ"}];
+function fill(str, d){
+  return str.replace(/\{name\}/g, d.name).replace(/\{top\}/g, d.top)
+            .replace(/\{SUBJECT\}/g, d.subject.toUpperCase()).replace(/\{subject\}/g, d.subject)
+            .replace(/\{period\}/g, d.period).replace(/\{teacher\}/g, d.teacher).replace(/\{score\}/g, d.score);
+}
+GEN.forEach(g => TEMPLATES.push({
+  id: g.key || ('g' + g.page), label: g.label, bg: g.bg, w: g.w, h: g.h, photo: g.photo, list: !!g.list,
+  draw(d){
+    for (const it of g.items){
+      if (it.role === 'list'){ drawList(d.list, it); continue; }
+      const text = fill(it.text, d);
+      if (!text.trim()) continue;
+      const onBar = it.role === 'teacher' && it.color !== '#ffffff';
+      block(text, {cx: it.cx, y: it.y, w: it.w, size: it.size, weight: it.weight, color: it.color,
+                   lh: it.lh || 1.4, maxLines: it.maxLines, shadow: !onBar});
+    }
+  }
+}));
+
+// State -----------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, def){ try { const v = localStorage.getItem('juz40cert.' + k); return v === null ? def : v; } catch { return def; } },
+  set(k, v){ try { localStorage.setItem('juz40cert.' + k, v); } catch {} }
+};
+let tplId = store.get('tpl', 'qus-apta');
+if (!TEMPLATES.some(t => t.id === tplId)) tplId = TEMPLATES[0].id;
+let place = '1';
+['subject','period','teacher','score','list'].forEach(k => { $(k).value = store.get(k, $(k).value); });
+$('upper').checked = store.get('upper', '0') === '1';
+
+const imgs = {};
+function loadImg(key){
+  if (!imgs[key]) imgs[key] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = BG[key]; });
+  return imgs[key];
+}
+
+// Template picker
+const tplsEl = $('tpls');
+TEMPLATES.forEach(t => {
+  const el = document.createElement('div');
+  el.className = 'tpl' + (t.id === tplId ? ' on' : '');
+  el.innerHTML = `<img src="${THUMB[t.bg] || BG[t.bg]}" alt="" loading="lazy"><span>${t.label}</span>` + (VIDEO[t.bg] ? '<span class="vb">▶ видео</span>' : '');
+  el.onclick = () => { tplId = t.id; store.set('tpl', t.id); document.querySelectorAll('.tpl').forEach(x => x.classList.toggle('on', x === el)); render(); };
+  tplsEl.appendChild(el);
+});
+
+$('tops').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  place = b.dataset.v;
+  document.querySelectorAll('#tops button').forEach(x => x.classList.toggle('on', x === b));
+  render();
+};
+
+['name','subject','period','teacher','list','score'].forEach(k => $(k).addEventListener('input', () => {
+  if (k !== 'name') store.set(k, $(k).value);
+  render();
+}));
+$('upper').onchange = () => { store.set('upper', $('upper').checked ? '1' : '0'); render(); };
+
+function data(){
+  let name = $('name').value.trim() || 'Оқушының аты-жөні';
+  if ($('upper').checked) name = name.toUpperCase();
+  const list = $('list').value.split('\n').map(x => x.trim()).filter(Boolean);
+  return { name, list, score: $('score').value.trim(), top: place, subject: $('subject').value.trim(), period: $('period').value.trim(), teacher: $('teacher').value.trim() };
+}
+
+let renderSeq = 0, stillImg = null, photoImg = null;
+function drawPhoto(r){
+  const c = ovCtx; c.save(); c.beginPath();
+  if (r.circle) c.ellipse(r.x + r.w/2, r.y + r.h/2, r.w/2, r.h/2, 0, 0, Math.PI*2);
+  else if (c.roundRect) c.roundRect(r.x, r.y, r.w, r.h, r.r || 0); else c.rect(r.x, r.y, r.w, r.h);
+  c.clip();
+  const s = Math.max(r.w / photoImg.width, r.h / photoImg.height);
+  const iw = photoImg.width * s, ih = photoImg.height * s;
+  c.drawImage(photoImg, r.x + (r.w - iw)/2, r.y + (r.h - ih)/2, iw, ih);
+  c.restore();
+}
+$('photo').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f){ photoImg = null; render(); return; }
+  const i = new Image(); i.onload = () => { photoImg = i; render(); }; i.src = URL.createObjectURL(f);
+});
+const cur = () => TEMPLATES.find(x => x.id === tplId);
+async function render(){
+  const seq = ++renderSeq;
+  const t = cur();
+  const img = await loadImg(t.bg);
+  if (seq !== renderSeq || !img) return;
+  stillImg = img;
+  const tw = t.w || 1920, th = t.h || 1080;
+  if (cv.width !== tw || cv.height !== th){ W = tw; H = th; cv.width = ov.width = W; cv.height = ov.height = H; }
+  ovCtx.clearRect(0, 0, W, H); ctx = ovCtx;
+  $('photorow').hidden = !t.photo;
+  $('listrow').hidden = !t.list; $('namerow').hidden = !!t.list;
+  if (t.photo && photoImg) drawPhoto(t.photo);
+  t.draw(data());
+  setupVideo(t);
+  paint();
+}
+function paint(useStill){
+  const v = activeVideo;
+  mainCtx.clearRect(0, 0, W, H);
+  if (!useStill && v && v.readyState >= 2) mainCtx.drawImage(v, 0, 0, W, H);
+  else if (stillImg) mainCtx.drawImage(stillImg, 0, 0, W, H);
+  mainCtx.drawImage(ov, 0, 0);
+}
+
+// Video backgrounds -------------------------------------------------------------
+const vEl = document.createElement('video');
+vEl.muted = true; vEl.loop = true; vEl.playsInline = true; vEl.preload = 'auto';
+let activeVideo = null, vKey = null, recording = false;
+const vUrls = {};
+async function videoUrl(path){
+  if (!vUrls[path]) vUrls[path] = fetch(path).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b));
+  return vUrls[path];
+}
+async function setupVideo(t){
+  const path = VIDEO[t.bg];
+  $('vidrow').hidden = !path;
+  if (recording) return;
+  if (!path){ activeVideo = null; vKey = null; vEl.pause(); return; }
+  if (vKey === path) { activeVideo = vEl; return; }
+  vKey = path; activeVideo = null; vEl.pause();
+  try {
+    const url = await videoUrl(path);
+    if (vKey !== path) return;
+    vEl.src = url; await vEl.play().catch(() => {});
+    activeVideo = vEl;
+  } catch { if (vKey === path) { activeVideo = null; } }
+}
+(function tick(){ if (activeVideo && !activeVideo.paused) paint(); requestAnimationFrame(tick); })();
+
+let audioCtx = null, audioDest = null;
+function pickMime(){
+  const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+  return c.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+}
+async function recordVideo(){
+  const t = cur(); const path = VIDEO[t.bg];
+  if (!path || recording) return;
+  const btn = $('vdl'); const label = btn.textContent;
+  recording = true; btn.disabled = true;
+  try {
+    await render();
+    await setupVideoNow(path);
+    // audio: route the video's sound into the recording only (not to the speakers)
+    let tracks = [];
+    try {
+      if (!audioCtx){ audioCtx = new AudioContext(); audioDest = audioCtx.createMediaStreamDestination(); audioCtx.createMediaElementSource(vEl).connect(audioDest); }
+      await audioCtx.resume(); vEl.muted = false;
+      tracks = audioDest.stream.getAudioTracks();
+    } catch {}
+    const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...tracks]);
+    const mime = pickMime();
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8e6 } : undefined);
+    const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    const done = new Promise(r => rec.onstop = r);
+    vEl.loop = false; vEl.pause(); vEl.currentTime = 0;
+    await new Promise(r => { vEl.onseeked = r; setTimeout(r, 800); });
+    activeVideo = vEl; paint();
+    rec.start(250);
+    await vEl.play();
+    const dur = vEl.duration || 10;
+    await new Promise(r => {
+      const iv = setInterval(() => {
+        btn.textContent = 'Жазылып жатыр… ' + Math.min(99, Math.round(vEl.currentTime / dur * 100)) + '%';
+        if (vEl.ended || vEl.currentTime >= dur - 0.05){ clearInterval(iv); r(); }
+      }, 200);
+    });
+    rec.stop(); await done;
+    const type = rec.mimeType || mime || 'video/webm';
+    const ext = type.includes('mp4') ? 'mp4' : 'webm';
+    const blob = new Blob(chunks, { type });
+    await saveFile(blob, fileName().replace(/\.png$/, '.' + ext));
+  } catch (e) {
+    toast('Видео жазу мүмкін болмады');
+  } finally {
+    vEl.muted = true; vEl.loop = true; vEl.play().catch(() => {});
+    recording = false; btn.disabled = false; btn.textContent = label;
+  }
+}
+async function setupVideoNow(path){
+  if (vKey !== path || !activeVideo){ vKey = null; await setupVideo(cur()); }
+  if (vEl.readyState < 2) await new Promise(r => { vEl.oncanplay = r; setTimeout(r, 3000); });
+}
+
+function toast(msg){ const el = $('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1600); }
+
+function fileName(){
+  const n = (cur().list ? 'СТ үздіктері' : ($('name').value.trim() || 'сертификат')).replace(/[\\/:*?"<>|]+/g, '');
+  return `${n} ТОП-${place}.png`;
+}
+const downloadsCap = (window.claude && window.claude.use) ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+async function stillBlob(){
+  await render();
+  paint(true);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  paint();
+  return blob;
+}
+async function saveFile(blob, filename){
+  const dl = await downloadsCap;
+  if (dl){
+    try { await dl.save({ filename, data: blob }); toast('Жүктелді ✓'); }
+    catch (e){ if (e && e.code !== 'declined') toast('Жүктеу мүмкін болмады'); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Жүктелді ✓');
+}
+async function download(){ await saveFile(await stillBlob(), fileName()); }
+$('dl').onclick = download;
+$('vdl').onclick = recordVideo;
+$('name').addEventListener('keydown', e => { if (e.key === 'Enter') download(); });
+$('copy').onclick = async () => {
+  try {
+    const blob = await stillBlob();
+    await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+    toast('Көшірілді ✓ — WhatsApp/Telegram-ға қоя бер');
+  } catch { toast('Көшіру мүмкін болмады — Жүктеу батырмасын бас'); }
+};
+
+document.fonts.load('800 40px Montserrat').then(() => document.fonts.load('700 40px Montserrat')).then(() => document.fonts.load('900 40px Montserrat')).then(() => document.fonts.load('600 40px Montserrat')).finally(render);
+render();
+</script>
+
+</html>
