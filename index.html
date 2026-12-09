@@ -46,6 +46,8 @@
   .btn:disabled{opacity:.6;cursor:progress}
   .tpl .vb{position:absolute;right:5px;top:5px;font-size:10px;font-weight:800;background:var(--accent2);color:#111;padding:1px 5px;border-radius:5px;left:auto;bottom:auto}
   .btn.ghost{background:var(--field);color:var(--text);border:1px solid var(--line)}
+  .btn.sound{margin-top:12px;width:100%;flex:none}
+  .btn.sound.on{background:var(--accent2);color:#111;border-color:var(--accent2)}
   .preview canvas{width:100%;height:auto;border-radius:12px;display:block;box-shadow:0 10px 40px rgba(0,0,0,.5)}
   .hint{color:var(--muted);font-size:12px;margin-top:10px}
   .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom, 0px));left:50%;transform:translateX(-50%);background:var(--ok);color:var(--ok-ink);padding:10px 18px;border-radius:10px;font-weight:800;opacity:0;transition:.2s;pointer-events:none}
@@ -103,6 +105,7 @@
 
   <section class="preview">
     <canvas id="cv" width="1920" height="1080"></canvas>
+    <button class="btn ghost sound" id="snd" hidden>🔇 Дыбысты қосу</button>
   </section>
 </main>
 <div class="toast" id="toast"></div>
@@ -360,7 +363,7 @@ async function videoUrl(path){
 }
 async function setupVideo(t){
   const path = VIDEO[t.bg];
-  $('vidrow').hidden = !path;
+  $('vidrow').hidden = !path; $('snd').hidden = !path;
   if (recording) return;
   if (!path){ activeVideo = null; vKey = null; vEl.pause(); return; }
   if (vKey === path) { activeVideo = vEl; return; }
@@ -374,7 +377,31 @@ async function setupVideo(t){
 }
 (function tick(){ if (activeVideo && !activeVideo.paused) paint(); requestAnimationFrame(tick); })();
 
-let audioCtx = null, audioDest = null;
+let audioCtx = null, audioDest = null, speaker = null, soundOn = false;
+// One audio graph for the video: it always feeds the recorder, and the speaker only when sound is on
+async function ensureAudio(){
+  if (!audioCtx){
+    audioCtx = new AudioContext();
+    audioDest = audioCtx.createMediaStreamDestination();
+    speaker = audioCtx.createGain(); speaker.gain.value = soundOn ? 1 : 0;
+    const src = audioCtx.createMediaElementSource(vEl);
+    src.connect(audioDest); src.connect(speaker).connect(audioCtx.destination);
+  }
+  vEl.muted = false;
+  await audioCtx.resume();
+}
+function setSoundBtn(){
+  const b = $('snd'); b.classList.toggle('on', soundOn);
+  b.textContent = soundOn ? '🔊 Дыбысты өшіру' : '🔇 Дыбысты қосу';
+}
+$('snd').onclick = async () => {
+  soundOn = !soundOn; setSoundBtn();
+  try {
+    await ensureAudio();
+    speaker.gain.value = soundOn ? 1 : 0;
+    if (soundOn && !recording){ vEl.currentTime = 0; vEl.play().catch(() => {}); }
+  } catch { toast('Дыбысты қосу мүмкін болмады'); }
+};
 function pickMime(){
   const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
   return c.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
@@ -390,8 +417,7 @@ async function recordVideo(){
     // audio: route the video's sound into the recording only (not to the speakers)
     let tracks = [];
     try {
-      if (!audioCtx){ audioCtx = new AudioContext(); audioDest = audioCtx.createMediaStreamDestination(); audioCtx.createMediaElementSource(vEl).connect(audioDest); }
-      await audioCtx.resume(); vEl.muted = false;
+      await ensureAudio();
       tracks = audioDest.stream.getAudioTracks();
     } catch {}
     const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...tracks]);
@@ -419,7 +445,7 @@ async function recordVideo(){
   } catch (e) {
     toast('Видео жазу мүмкін болмады');
   } finally {
-    vEl.muted = true; vEl.loop = true; vEl.play().catch(() => {});
+    vEl.loop = true; vEl.play().catch(() => {});
     recording = false; btn.disabled = false; btn.textContent = label;
   }
 }
