@@ -141,8 +141,10 @@ let W = 1920, H = 1080;
 const cv = document.getElementById('cv'), mainCtx = cv.getContext('2d');
 const ov = document.createElement('canvas'); ov.width = W; ov.height = H;
 const ovCtx = ov.getContext('2d');
+mainCtx.imageSmoothingQuality = 'high';
 let ctx = ovCtx;   // text is drawn onto a transparent overlay, then composited over the image/video
 const VIDEO = {"p19": "vid/p19.mp4", "p1": "vid/p1.mp4", "p6": "vid/p6.mp4", "p7": "vid/p7.mp4", "p5": "vid/p5.mp4", "spider": "vid/spider.mp4", "p13": "vid/p13.mp4", "p16": "vid/p16.mp4", "p14": "vid/p14.mp4", "p15": "vid/p15.mp4", "n54": "vid2/n54.mp4", "n55": "vid2/n55.mp4", "n46": "vid2/n46.mp4", "n47": "vid2/n47.mp4", "n24": "vid2/n24.mp4", "n27": "vid2/n27.mp4", "stleo": "vid2/stleo.mp4", "n48": "vid2/n48.mp4", "n63": "vid2/n63.mp4", "n64": "vid2/n64.mp4", "n9": "vid2/n9.mp4", "n65": "vid2/n65.mp4"};
+const PREVIEW = {"n54": "vidp/n54.mp4", "p19": "vidp/p19.mp4", "n55": "vidp/n55.mp4", "n46": "vidp/n46.mp4", "n47": "vidp/n47.mp4", "p1": "vidp/p1.mp4", "p6": "vidp/p6.mp4", "p7": "vidp/p7.mp4", "n24": "vidp/n24.mp4", "p5": "vidp/p5.mp4", "n27": "vidp/n27.mp4", "stleo": "vidp/stleo.mp4", "spider": "vidp/spider.mp4", "n48": "vidp/n48.mp4", "p13": "vidp/p13.mp4", "n63": "vidp/n63.mp4", "p16": "vidp/p16.mp4", "n64": "vidp/n64.mp4", "p14": "vidp/p14.mp4", "n9": "vidp/n9.mp4", "p15": "vidp/p15.mp4", "n65": "vidp/n65.mp4"};
 
 function isDark(hex){
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return false;
@@ -360,7 +362,7 @@ TEMPLATES.forEach(t => {
   el.className = 'tpl' + (t.id === tplId ? ' on' : '');
   el.innerHTML = `<div class="th"><img src="${THUMB[t.bg] || BG[t.bg]}" alt="" loading="lazy">${VIDEO[t.bg] ? '<span class="vb">▶ видео</span>' : ''}</div><span class="lb"></span>`;
   el.querySelector('.lb').textContent = t.label; el.title = t.label;
-  el.onclick = () => { tplId = t.id; store.set('tpl', t.id); document.querySelectorAll('.tpl').forEach(x => x.classList.toggle('on', x === el)); render(); };
+  el.onclick = () => { if (tplId === t.id) return; tplId = t.id; store.set('tpl', t.id); document.querySelectorAll('.tpl.on').forEach(x => x.classList.remove('on')); el.classList.add('on'); startVideo(t); render(); };
   tplsEl.appendChild(el);
 });
 
@@ -373,7 +375,7 @@ $('tops').onclick = e => {
 
 ['name','subject','period','teacher','list','score'].forEach(k => $(k).addEventListener('input', () => {
   if (k !== 'name') store.set(k, $(k).value);
-  render();
+  scheduleRender();
 }));
 $('upper').onchange = () => { store.set('upper', $('upper').checked ? '1' : '0'); render(); };
 
@@ -384,7 +386,8 @@ function data(){
   return { name, list, score: $('score').value.trim(), top: place, subject: $('subject').value.trim(), period: $('period').value.trim(), teacher: $('teacher').value.trim() };
 }
 
-let renderSeq = 0, stillImg = null, photoImg = null;
+let renderSeq = 0, stillImg = null, photoImg = null, renderQueued = false;
+function scheduleRender(){ if (renderQueued) return; renderQueued = true; requestAnimationFrame(() => { renderQueued = false; render(); }); }
 function drawPhoto(r){
   const c = ovCtx; c.save(); c.beginPath();
   if (r.circle) c.ellipse(r.x + r.w/2, r.y + r.h/2, r.w/2, r.h/2, 0, 0, Math.PI*2);
@@ -426,54 +429,50 @@ function paint(useStill){
 }
 
 // Video backgrounds -------------------------------------------------------------
+// Preview plays a light 720p "faststart" copy straight from its URL (streams at once);
+// the certificate itself is rendered from the full-quality file (VIDEO).
 const vEl = document.createElement('video');
-vEl.muted = true; vEl.loop = true; vEl.playsInline = true; vEl.preload = 'auto';
+vEl.loop = true; vEl.playsInline = true; vEl.preload = 'auto'; vEl.setAttribute('playsinline', '');
 let activeVideo = null, vKey = null, recording = false;
-const vUrls = {};
-async function videoUrl(path){
-  if (!vUrls[path]) vUrls[path] = fetch(path).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b));
-  return vUrls[path];
+let soundOn = true, fastBusy = false;
+try { soundOn = store.get('sound', '1') === '1'; } catch {}
+vEl.muted = !soundOn;
+function setSoundBtn(){
+  const b = $('snd'); const on = !vEl.muted;
+  b.classList.toggle('on', on);
+  b.textContent = on ? '🔊 Дыбысты өшіру' : '🔇 Дыбысты қосу';
 }
-async function setupVideo(t){
+// Must be called straight from a click/tap so the browser allows sound.
+function startVideo(t){
   const path = VIDEO[t.bg];
   $('vidrow').hidden = !path; $('vidrow2').hidden = !path; $('snd').hidden = !path;
   if (recording) return;
-  if (!path){ activeVideo = null; vKey = null; vEl.pause(); return; }
-  if (vKey === path) { activeVideo = vEl; return; }
-  vKey = path; activeVideo = null; vEl.pause();
-  try {
-    const url = await videoUrl(path);
-    if (vKey !== path) return;
-    vEl.src = url; await vEl.play().catch(() => {});
-    activeVideo = vEl;
-  } catch { if (vKey === path) { activeVideo = null; } }
-}
-(function tick(){ if (activeVideo && !activeVideo.paused) paint(); requestAnimationFrame(tick); })();
-
-let audioCtx = null, audioDest = null, speaker = null, soundOn = false;
-// One audio graph for the video: it always feeds the recorder, and the speaker only when sound is on
-async function ensureAudio(){
-  if (!audioCtx){
-    audioCtx = new AudioContext();
-    audioDest = audioCtx.createMediaStreamDestination();
-    speaker = audioCtx.createGain(); speaker.gain.value = soundOn ? 1 : 0;
-    const src = audioCtx.createMediaElementSource(vEl);
-    src.connect(audioDest); src.connect(speaker).connect(audioCtx.destination);
+  if (!path){ activeVideo = null; vKey = null; vEl.pause(); vEl.removeAttribute('src'); return; }
+  if (vKey !== path){
+    vKey = path;
+    vEl.src = PREVIEW[t.bg] || path;
   }
-  vEl.muted = false;
-  await audioCtx.resume();
+  activeVideo = vEl;
+  vEl.muted = !soundOn;
+  const pr = vEl.play();
+  if (pr) pr.catch(() => { vEl.muted = true; setSoundBtn(); vEl.play().catch(() => {}); });
+  setSoundBtn();
 }
-function setSoundBtn(){
-  const b = $('snd'); b.classList.toggle('on', soundOn);
-  b.textContent = soundOn ? '🔊 Дыбысты өшіру' : '🔇 Дыбысты қосу';
+function setupVideo(t){ if (vKey !== VIDEO[t.bg] || !VIDEO[t.bg]) startVideo(t); }
+
+// Paint only when the video has a new frame (smooth, no wasted work)
+if ('requestVideoFrameCallback' in HTMLVideoElement.prototype){
+  const onFrame = () => { if (activeVideo === vEl && !fastBusy) paint(); vEl.requestVideoFrameCallback(onFrame); };
+  vEl.requestVideoFrameCallback(onFrame);
+} else {
+  (function tick(){ if (activeVideo && !activeVideo.paused && !fastBusy) paint(); requestAnimationFrame(tick); })();
 }
-$('snd').onclick = async () => {
-  soundOn = !soundOn; setSoundBtn();
-  try {
-    await ensureAudio();
-    speaker.gain.value = soundOn ? 1 : 0;
-    if (soundOn && !recording){ vEl.currentTime = 0; vEl.play().catch(() => {}); }
-  } catch { toast('Дыбысты қосу мүмкін болмады'); }
+$('snd').onclick = () => {
+  soundOn = vEl.muted;            // toggle
+  store.set('sound', soundOn ? '1' : '0');
+  vEl.muted = !soundOn;
+  if (soundOn && vEl.paused) vEl.play().catch(() => {});
+  setSoundBtn();
 };
 function pickMime(){
   const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
@@ -484,14 +483,14 @@ function pickMime(){
 const sleep0 = () => new Promise(r => setTimeout(r, 0));
 async function pickEncoderConfig(w, h, fps){
   for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.640032']){
-    const c = { codec, width: w, height: h, bitrate: 4e6, framerate: fps, avc: { format: 'avc' } };
+    const c = { codec, width: w, height: h, bitrate: 12e6, bitrateMode: 'variable', latencyMode: 'quality', framerate: fps, avc: { format: 'avc' } };
     try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch {}
   }
   return null;
 }
 async function fastVideo(path, onProgress){
   if (!('VideoEncoder' in window) || !('VideoDecoder' in window) || !window.MP4Box || !window.Mp4Muxer) return null;
-  const buf = await (await fetch(await videoUrl(path))).arrayBuffer();
+  const buf = await (await fetch(path)).arrayBuffer();
   const file = MP4Box.createFile();
   const vS = [], aS = [];
   const info = await new Promise((res, rej) => {
@@ -586,13 +585,15 @@ async function recordVideo(mode){
     progress(0);
     vEl.pause(); activeVideo = null;      // stop the preview loop from drawing over our frames
     let blob = null;
+    fastBusy = true;
     try { blob = await fastVideo(path, progress); } catch (e) { console.warn('fast video failed, falling back', e); blob = null; }
+    fastBusy = false;
     if (blob){ await deliver(blob, 'mp4'); return; }
 
     // Fallback: real-time recording of the playing video
     await setupVideoNow(path);
     let tracks = [];
-    try { await ensureAudio(); tracks = audioDest.stream.getAudioTracks(); } catch {}
+    try { const cs = vEl.captureStream || vEl.mozCaptureStream; if (cs) tracks = cs.call(vEl).getAudioTracks(); } catch {}
     const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...tracks]);
     const mime = pickMime();
     const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8e6 } : undefined);
@@ -617,14 +618,14 @@ async function recordVideo(mode){
     console.warn(e);
     toast('Видео жасау мүмкін болмады');
   } finally {
-    vEl.loop = true; activeVideo = vEl; vEl.play().catch(() => {});
-    recording = false; $('vdl').disabled = $('wavid').disabled = false; btn.textContent = label;
+    vEl.loop = true; activeVideo = vEl; vKey = null; startVideo(cur());
+    fastBusy = false; recording = false; $('vdl').disabled = $('wavid').disabled = false; btn.textContent = label;
     paint();
   }
 }
 async function setupVideoNow(path){
-  if (vKey !== path || !activeVideo){ vKey = null; await setupVideo(cur()); }
-  if (vEl.readyState < 2) await new Promise(r => { vEl.oncanplay = r; setTimeout(r, 3000); });
+  vKey = null; vEl.src = path; activeVideo = vEl;
+  if (vEl.readyState < 2) await new Promise(r => { vEl.oncanplay = r; setTimeout(r, 5000); });
 }
 
 function toast(msg){ const el = $('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1600); }
