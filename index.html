@@ -36,6 +36,12 @@
   .tpl .th{position:relative;width:100%;height:0;padding-top:56.25%;background:#000}
   .tpl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
   .tpl .lb{display:block;padding:4px 6px 5px;font-size:11px;font-weight:700;line-height:1.25;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .cat{flex:none;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:999px;padding:7px 12px;font:700 13px Montserrat,sans-serif;cursor:pointer;white-space:nowrap}
+  .cat small{opacity:.6;font-weight:600;margin-left:4px}
+  .cat.on{background:var(--accent2);color:#111;border-color:var(--accent2)}
+  .cat:focus-visible{outline:2px solid var(--accent)}
+  .tpl .nb{position:absolute;left:4px;top:4px;font-size:10px;font-weight:800;background:#22c55e;color:#04210f;padding:1px 5px;border-radius:5px}
   .tpl.on{border-color:var(--accent2)}
   .tpl.on img{opacity:1}
   details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
@@ -63,6 +69,7 @@
 <main>
   <section class="panel">
     <h3>Дизайн</h3>
+    <div class="cats" id="cats" role="tablist" aria-label="Сертификат түрлері"></div>
     <div class="tpls" id="tpls"></div>
 
     <div id="namerow">
@@ -356,15 +363,57 @@ function loadImg(key){
 }
 
 // Template picker
-const tplsEl = $('tpls');
+// Categories ------------------------------------------------------------------
+// Newest templates first; a template can sit in several categories.
+const NEW_IDS = ['s2a', 's2b'];
+const CATS = [
+  { id: 'all',   label: 'Барлығы' },
+  { id: 'new',   label: '✨ Жаңа',               ids: NEW_IDS },
+  { id: 'ny',    label: '🎄 Жаңа жылдық',        ids: ['s2a', 's2b'] },
+  { id: 'kz',    label: '🇰🇿 Тәуелсіздік / Қазақстан', ids: ['n39', 'n44', 'n67', 'n46'] },
+  { id: 'cars',  label: '🚗 Машиналар',          ids: ['cars', 'g1', 'g3', 'g8', 'g11', 'g12', 'n37'] },
+  { id: 'toon',  label: '🎬 Мультфильм / Аниме', ids: ['n1', 'n10', 'n12', 'n17', 'n54', 'n28', 'n34', 'n36', 'n50', 'n53', 'n57', 'n58', 'n42', 'n48', 'g19', 'stleo', 'n68'] },
+  { id: 'hero',  label: '🦸 Фильм / Супергерой', ids: ['spider', 'g5', 'g13', 'g16', 'n9', 'n60', 'n38', 'n55', 'n64', 'g15'] },
+  { id: 'space', label: '🌌 Ғарыш / Табиғат',    ids: ['g4', 'n11', 'n40', 'n45', 'n32', 'n41', 'n3', 'n30', 'n26', 'n35', 'n14', 'n47', 'n65', 'n18', 'n51', 'n24', 'n31', 'n69'] },
+  { id: 'juz',   label: '🎓 JUZ40 / Qus Joly',   ids: ['qus-apta', 'qus-top', 'st-qus', 'g17', 'g18', 'n2', 'n7', 'n8', 'n13', 'n19', 'n29', 'n33', 'n56', 'n15', 'n52', 'n62', 'n22'] },
+  { id: 'stage', label: '🏆 Сахна / Марапат',    ids: ['red', 'st-red', 'g2', 'g6', 'g7', 'g14', 'n4', 'n5', 'n20', 'n23', 'n27', 'n43', 'n59', 'n63'] },
+  { id: 'soft',  label: '💗 Нәзік',              ids: ['n6', 'n21', 'n49', 'n42'] },
+  { id: 'list',  label: '📋 Тізім (СТ үздіктері)', test: t => t.list },
+  { id: 'video', label: '▶ Видео',              test: t => !!VIDEO[t.bg] }
+];
+TEMPLATES.sort((a, b) => (NEW_IDS.includes(b.id) ? 1 : 0) - (NEW_IDS.includes(a.id) ? 1 : 0));
+const inCat = (c, t) => c.id === 'all' || (c.ids ? c.ids.includes(t.id) : c.test(t));
+let catId = store.get('cat', 'all');
+if (!CATS.some(c => c.id === catId)) catId = 'all';
+
+const tplsEl = $('tpls'), catsEl = $('cats');
+const cardEls = {};
 TEMPLATES.forEach(t => {
   const el = document.createElement('div');
   el.className = 'tpl' + (t.id === tplId ? ' on' : '');
-  el.innerHTML = `<div class="th"><img src="${THUMB[t.bg] || BG[t.bg]}" alt="" loading="lazy">${VIDEO[t.bg] ? '<span class="vb">▶ видео</span>' : ''}</div><span class="lb"></span>`;
+  el.innerHTML = `<div class="th"><img src="${THUMB[t.bg] || BG[t.bg]}" alt="" loading="lazy">${NEW_IDS.includes(t.id) ? '<span class="nb">ЖАҢА</span>' : ''}${VIDEO[t.bg] ? '<span class="vb">▶ видео</span>' : ''}</div><span class="lb"></span>`;
   el.querySelector('.lb').textContent = t.label; el.title = t.label;
   el.onclick = () => { if (tplId === t.id) return; tplId = t.id; store.set('tpl', t.id); document.querySelectorAll('.tpl.on').forEach(x => x.classList.remove('on')); el.classList.add('on'); startVideo(t); render(); };
+  cardEls[t.id] = el;
   tplsEl.appendChild(el);
 });
+function applyCat(){
+  const c = CATS.find(x => x.id === catId);
+  TEMPLATES.forEach(t => { cardEls[t.id].hidden = !inCat(c, t); });
+  catsEl.querySelectorAll('.cat').forEach(b => { const on = b.dataset.id === catId; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  tplsEl.scrollTop = 0;
+}
+CATS.forEach(c => {
+  const n = TEMPLATES.filter(t => inCat(c, t)).length;
+  if (!n) return;
+  const b = document.createElement('button');
+  b.className = 'cat'; b.type = 'button'; b.dataset.id = c.id; b.setAttribute('role', 'tab');
+  b.textContent = c.label;
+  const sm = document.createElement('small'); sm.textContent = n; b.appendChild(sm);
+  b.onclick = () => { catId = c.id; store.set('cat', catId); applyCat(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
+  catsEl.appendChild(b);
+});
+applyCat();
 
 $('tops').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
